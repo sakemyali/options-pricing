@@ -5,11 +5,12 @@
 #include "engine/pricing_result.h"
 #include "engine/random_gen.h"
 #include <cstddef>
+#include <optional>
 #include <string_view>
 
 namespace engine {
 
-enum class AsianMethod { plain, antithetic, geometric_payoff, geometric_cv, neural_cv };
+enum class AsianMethod { plain, antithetic, geometric_payoff, geometric_cv, neural_cv, combined_cv };
 
 struct AsianRun {
     AsianMethod method;
@@ -22,6 +23,7 @@ PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,
                                const AsianRun& run, RandomGen& rng);
 
 std::string_view asian_method_name(AsianMethod method);
+std::optional<AsianMethod> parse_asian_method(std::string_view name);
 
 }
 #endif

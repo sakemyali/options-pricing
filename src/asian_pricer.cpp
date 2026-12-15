@@ -26,7 +26,7 @@ struct Pricer {
 };
 
 bool uses_hedge(AsianMethod method) {
-    return method == AsianMethod::neural_cv;
+    return method == AsianMethod::neural_cv || method == AsianMethod::combined_cv;
 }
 
 void draw_normals(RandomGen& rng, std::vector<double>& normals) {
@@ -51,7 +51,7 @@ Observation observe(Pricer& p, RandomGen& rng) {
     if (p.method == AsianMethod::geometric_payoff) {
         obs.target = path.geometric_payoff;
     }
-    if (p.method == AsianMethod::geometric_cv) {
+    if (p.method == AsianMethod::geometric_cv || p.method == AsianMethod::combined_cv) {
         obs.controls[obs.count++] = path.geometric_payoff - p.geometric_price;
     }
     if (uses_hedge(p.method)) {
@@ -153,11 +153,22 @@ std::string_view asian_method_name(AsianMethod method) {
     switch (method) {
         case AsianMethod::plain:            return "plain";
         case AsianMethod::antithetic:       return "antithetic";
-        case AsianMethod::geometric_payoff: return "geometric payoff";
-        case AsianMethod::geometric_cv:     return "geometric CV";
-        case AsianMethod::neural_cv:        return "neural CV";
+        case AsianMethod::geometric_payoff: return "geometric_payoff";
+        case AsianMethod::geometric_cv:     return "geometric_cv";
+        case AsianMethod::neural_cv:        return "neural_cv";
+        case AsianMethod::combined_cv:      return "combined_cv";
     }
     return "unknown";
+}
+
+std::optional<AsianMethod> parse_asian_method(std::string_view name) {
+    for (AsianMethod m : {AsianMethod::plain, AsianMethod::antithetic, AsianMethod::geometric_payoff,
+                          AsianMethod::geometric_cv, AsianMethod::neural_cv, AsianMethod::combined_cv}) {
+        if (asian_method_name(m) == name) {
+            return m;
+        }
+    }
+    return std::nullopt;
 }
 
 }

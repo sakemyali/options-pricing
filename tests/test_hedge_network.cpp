@@ -104,3 +104,16 @@ TEST_CASE("Neural method without a network is refused", "[hedge]") {
     REQUIRE_THROWS_AS(engine::price_asian_call(MONTHLY, MARKET, {engine::AsianMethod::neural_cv, 10, 10}, rng),
                       std::invalid_argument);
 }
+
+TEST_CASE("Combined control variate with random weights agrees with the geometric one", "[hedge][unbiased]") {
+    const auto net = random_network(61);
+    engine::MersenneTwisterGen rng_geo(62);
+    engine::MersenneTwisterGen rng_both(63);
+    const auto geo = engine::price_asian_call(MONTHLY, MARKET,
+                                              {engine::AsianMethod::geometric_cv, 400'000, 10'000}, rng_geo);
+    const auto both = engine::price_asian_call(MONTHLY, MARKET,
+                                               {engine::AsianMethod::combined_cv, 200'000, 10'000, &net}, rng_both);
+    const double se = std::sqrt(geo.standard_error * geo.standard_error + both.standard_error * both.standard_error);
+    REQUIRE(std::abs(geo.price - both.price) < 4.0 * se);
+    REQUIRE(both.standard_error < 1.05 * geo.standard_error * std::sqrt(2.0));
+}

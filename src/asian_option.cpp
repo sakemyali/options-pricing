@@ -16,6 +16,7 @@ AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
     const double log_strike = std::log(spec.strike);
 
     double spot = market.spot;
+    double log_spot = std::log(market.spot);
     double discounted = market.spot;
     double sum = 0.0;
     double log_sum = 0.0;
@@ -23,18 +24,20 @@ AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
     for (int k = 0; k < n; ++k) {
         double ratio = 0.0;
         if (hedge != nullptr) {
-            const double average = (k == 0) ? spot : sum / k;
+            const double log_average = (k == 0) ? log_spot : std::log(sum / k);
             ratio = hedge->evaluate(static_cast<double>(k) / n,
-                                    std::log(spot) - log_strike,
-                                    std::log(average) - log_strike);
+                                    log_spot - log_strike,
+                                    log_average - log_strike);
         }
-        const double growth = std::exp(drift + diffusion * normals[k]);
+        const double log_step = drift + diffusion * normals[k];
+        const double growth = std::exp(log_step);
+        log_spot += log_step;
         spot *= growth;
         const double next_discounted = discounted * growth * step_discount;
         gain += ratio * (next_discounted - discounted);
         discounted = next_discounted;
         sum += spot;
-        log_sum += std::log(spot);
+        log_sum += log_spot;
     }
 
     const double discount = std::exp(-market.rate * spec.expiry);

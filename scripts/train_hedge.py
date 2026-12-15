@@ -21,6 +21,7 @@ def parse_args():
     p.add_argument("--batch", type=int, default=32768)
     p.add_argument("--lr", type=float, default=3e-3)
     p.add_argument("--seed", type=int, default=2024)
+    p.add_argument("--target", choices=["payoff", "residual"], default="payoff")
     p.add_argument("--weights", required=True)
     p.add_argument("--reference", default=None)
     p.add_argument("--info", required=True)
@@ -53,22 +54,25 @@ def simulate(a, batch, gen, device):
     inputs = torch.stack([fraction,
                           torch.log(spots[:, :-1] / a.strike),
                           torch.log(averages / a.strike)], dim=-1)
-    payoff = math.exp(-a.rate * a.expiry) * torch.relu(sums[:, -1] / n - a.strike)
-    return inputs, discounted.diff(dim=1), payoff
+    discount = math.exp(-a.rate * a.expiry)
+    payoff = discount * torch.relu(sums[:, -1] / n - a.strike)
+    geometric = discount * torch.relu(torch.exp(torch.log(spots[:, 1:]).mean(dim=1)) - a.strike)
+    return inputs, discounted.diff(dim=1), payoff, geometric
 
 
-def residual(net, inputs, increments, payoff):
+def residual(net, beta, batch):
+    inputs, increments, payoff, geometric = batch
     hedge = net(inputs).squeeze(-1)
-    return payoff - (hedge * increments).sum(dim=1)
+    return payoff - beta * geometric - (hedge * increments).sum(dim=1)
 
 
-def train(a, net, device):
+def train(a, net, beta, device):
     gen = torch.Generator(device=device).manual_seed(a.seed)
-    opt = torch.optim.Adam(net.parameters(), lr=a.lr)
+    params = list(net.parameters()) + ([beta] if beta.requires_grad else [])
+    opt = torch.optim.Adam(params, lr=a.lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, a.steps)
     for _ in range(a.steps):
-        inputs, increments, payoff = simulate(a, a.batch, gen, device)
-        loss = residual(net, inputs, increments, payoff).var()
+        loss = residual(net, beta, simulate(a, a.batch, gen, device)).var()
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -76,11 +80,11 @@ def train(a, net, device):
     return loss.item()
 
 
-def check_ratio(a, net, device):
+def check_ratio(a, net, beta, device):
     gen = torch.Generator(device=device).manual_seed(a.seed + 1)
     with torch.no_grad():
-        inputs, increments, payoff = simulate(a, 1 << 20, gen, device)
-        return (payoff.var() / residual(net, inputs, increments, payoff).var()).item()
+        batch = simulate(a, 1 << 20, gen, device)
+        return (batch[2].var() / residual(net, beta, batch).var()).item()
 
 
 def write_weights(net, path):
@@ -113,19 +117,21 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(a.seed)
     net = build_network(a.width, a.depth).to(device)
+    beta = torch.tensor(1.0 if a.target == "residual" else 0.0, device=device,
+                        requires_grad=a.target == "residual")
     if device == "cuda":
         torch.cuda.synchronize()
     start = time.perf_counter()
-    final_loss = train(a, net, device)
+    final_loss = train(a, net, beta, device)
     if device == "cuda":
         torch.cuda.synchronize()
     seconds = time.perf_counter() - start
-    ratio = check_ratio(a, net, device)
+    ratio = check_ratio(a, net, beta, device)
     write_weights(net, a.weights)
     if a.reference:
         write_reference(net, a.reference, a.seed + 2)
     info = dict(vars(a), device=torch.cuda.get_device_name() if device == "cuda" else "cpu",
-                train_seconds=seconds, final_loss=final_loss, check_variance_ratio=ratio,
+                train_seconds=seconds, final_loss=final_loss, check_variance_ratio=ratio, geometric_beta=beta.item(),
                 parameters=sum(p.numel() for p in net.parameters()), torch=torch.__version__)
     with open(a.info, "w") as f:
         json.dump(info, f, indent=2)
