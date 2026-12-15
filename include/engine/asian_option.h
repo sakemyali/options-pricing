@@ -13,10 +13,13 @@ struct AsianSpec {
 
 struct AsianPath {
     double arithmetic_payoff;
+    double geometric_payoff;
 };
 
 AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
                               const double* normals);
+
+double geometric_asian_call(const AsianSpec& spec, const MarketData& market);
 
 }
 #endif

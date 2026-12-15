@@ -9,11 +9,12 @@
 
 namespace engine {
 
-enum class AsianMethod { plain, antithetic };
+enum class AsianMethod { plain, antithetic, geometric_payoff, geometric_cv };
 
 struct AsianRun {
     AsianMethod method;
     std::size_t paths;
+    std::size_t pilot_paths = 0;
 };
 
 PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,

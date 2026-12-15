@@ -46,3 +46,50 @@ TEST_CASE("Asian pricer is deterministic for a fixed seed", "[asian]") {
     REQUIRE(first.price == second.price);
     REQUIRE(first.standard_error == second.standard_error);
 }
+
+TEST_CASE("Geometric Asian closed form with one date is Black-Scholes", "[asian][geometric]") {
+    const engine::AsianSpec spec{95.0, 0.7, 1};
+    const engine::MarketData market{100.0, 0.03, 0.35};
+    engine::PayOffCall payoff(95.0);
+    engine::Option option(95.0, 0.7, payoff);
+    REQUIRE(engine::geometric_asian_call(spec, market)
+            == Catch::Approx(engine::black_scholes_call(option, market).price).epsilon(1e-12));
+}
+
+TEST_CASE("Geometric Asian closed form matches its own Monte Carlo", "[asian][geometric]") {
+    const engine::MarketData hard{100.0, 0.05, 0.50};
+    struct Case { engine::AsianSpec spec; engine::MarketData market; };
+    const Case cases[] = {
+        {MONTHLY, MARKET},
+        {{80.0, 1.0, 12}, MARKET},
+        {{120.0, 1.0, 52}, MARKET},
+        {{100.0, 2.0, 24}, hard},
+    };
+    std::uint64_t seed = 100;
+    for (const Case& c : cases) {
+        engine::MersenneTwisterGen rng(seed++);
+        const auto mc = engine::price_asian_call(c.spec, c.market,
+                                                 {engine::AsianMethod::geometric_payoff, 400'000}, rng);
+        REQUIRE(sigmas_from(mc.price, engine::geometric_asian_call(c.spec, c.market), mc.standard_error) < 4.0);
+    }
+}
+
+TEST_CASE("Geometric control variate agrees with plain and cuts the error", "[asian][geometric]") {
+    engine::MersenneTwisterGen rng_plain(21);
+    engine::MersenneTwisterGen rng_cv(22);
+    const auto plain = engine::price_asian_call(MONTHLY, MARKET, {engine::AsianMethod::plain, 400'000}, rng_plain);
+    const auto cv = engine::price_asian_call(MONTHLY, MARKET,
+                                             {engine::AsianMethod::geometric_cv, 400'000, 10'000}, rng_cv);
+    const double se = std::sqrt(plain.standard_error * plain.standard_error
+                              + cv.standard_error * cv.standard_error);
+    REQUIRE(sigmas_from(plain.price, cv.price, se) < 4.0);
+    REQUIRE(cv.standard_error < 0.1 * plain.standard_error);
+}
+
+TEST_CASE("Geometric control variate with an empty pilot is plain Monte Carlo", "[asian][geometric]") {
+    engine::MersenneTwisterGen a(5);
+    engine::MersenneTwisterGen b(5);
+    const auto plain = engine::price_asian_call(MONTHLY, MARKET, {engine::AsianMethod::plain, 2000}, a);
+    const auto cv = engine::price_asian_call(MONTHLY, MARKET, {engine::AsianMethod::geometric_cv, 2000, 0}, b);
+    REQUIRE(cv.price == plain.price);
+}

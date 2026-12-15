@@ -1,10 +1,27 @@
 #include "engine/asian_pricer.h"
 #include "engine/statistics_gatherer.h"
+#include <array>
 #include <vector>
 
 namespace engine {
 
 namespace {
+
+constexpr int MAX_CONTROLS = 2;
+
+struct Observation {
+    double target;
+    std::array<double, MAX_CONTROLS> controls;
+    int count;
+};
+
+struct Pricer {
+    const AsianSpec& spec;
+    const MarketData& market;
+    AsianMethod method;
+    double geometric_price;
+    std::vector<double> normals;
+};
 
 void draw_normals(RandomGen& rng, std::vector<double>& normals) {
     for (double& z : normals) {
@@ -20,29 +37,88 @@ PricingResult to_result(const StatisticsGatherer& stats, std::size_t paths) {
     return result;
 }
 
-PricingResult price_plain(const AsianSpec& spec, const MarketData& market,
-                          std::size_t paths, RandomGen& rng) {
-    std::vector<double> normals(spec.dates);
-    StatisticsGatherer stats;
-    for (std::size_t i = 0; i < paths; ++i) {
-        draw_normals(rng, normals);
-        stats.add(simulate_asian_path(spec, market, normals.data()).arithmetic_payoff);
+Observation observe(Pricer& p, RandomGen& rng) {
+    draw_normals(rng, p.normals);
+    const AsianPath path = simulate_asian_path(p.spec, p.market, p.normals.data());
+    Observation obs{path.arithmetic_payoff, {0.0, 0.0}, 0};
+    if (p.method == AsianMethod::geometric_payoff) {
+        obs.target = path.geometric_payoff;
     }
-    return to_result(stats, paths);
+    if (p.method == AsianMethod::geometric_cv) {
+        obs.controls[obs.count++] = path.geometric_payoff - p.geometric_price;
+    }
+    return obs;
 }
 
-PricingResult price_antithetic(const AsianSpec& spec, const MarketData& market,
-                               std::size_t paths, RandomGen& rng) {
-    std::vector<double> normals(spec.dates);
+std::array<double, MAX_CONTROLS> fit_coefficients(const std::vector<Observation>& pilot) {
+    std::array<double, MAX_CONTROLS> beta{0.0, 0.0};
+    if (pilot.size() < 2 || pilot[0].count == 0) {
+        return beta;
+    }
+    const int m = pilot[0].count;
+    const double size = static_cast<double>(pilot.size());
+    double mean_y = 0.0;
+    std::array<double, MAX_CONTROLS> mean_x{0.0, 0.0};
+    for (const Observation& o : pilot) {
+        mean_y += o.target / size;
+        for (int j = 0; j < m; ++j) {
+            mean_x[j] += o.controls[j] / size;
+        }
+    }
+    double sxx[MAX_CONTROLS][MAX_CONTROLS] = {{0.0, 0.0}, {0.0, 0.0}};
+    double sxy[MAX_CONTROLS] = {0.0, 0.0};
+    for (const Observation& o : pilot) {
+        for (int i = 0; i < m; ++i) {
+            const double xi = o.controls[i] - mean_x[i];
+            sxy[i] += xi * (o.target - mean_y);
+            for (int j = 0; j < m; ++j) {
+                sxx[i][j] += xi * (o.controls[j] - mean_x[j]);
+            }
+        }
+    }
+    if (m == 1) {
+        beta[0] = (sxx[0][0] > 0.0) ? sxy[0] / sxx[0][0] : 0.0;
+        return beta;
+    }
+    const double det = sxx[0][0] * sxx[1][1] - sxx[0][1] * sxx[1][0];
+    if (det <= 0.0) {
+        return beta;
+    }
+    beta[0] = (sxy[0] * sxx[1][1] - sxy[1] * sxx[0][1]) / det;
+    beta[1] = (sxy[1] * sxx[0][0] - sxy[0] * sxx[1][0]) / det;
+    return beta;
+}
+
+PricingResult price_with_controls(Pricer& p, const AsianRun& run, RandomGen& rng) {
+    std::vector<Observation> pilot;
+    pilot.reserve(run.pilot_paths);
+    for (std::size_t i = 0; i < run.pilot_paths; ++i) {
+        pilot.push_back(observe(p, rng));
+    }
+    const std::array<double, MAX_CONTROLS> beta = fit_coefficients(pilot);
+
+    StatisticsGatherer stats;
+    for (std::size_t i = 0; i < run.paths; ++i) {
+        const Observation o = observe(p, rng);
+        double value = o.target;
+        for (int j = 0; j < o.count; ++j) {
+            value -= beta[j] * o.controls[j];
+        }
+        stats.add(value);
+    }
+    return to_result(stats, run.paths);
+}
+
+PricingResult price_antithetic(Pricer& p, std::size_t paths, RandomGen& rng) {
     const std::size_t pairs = paths / 2;
     StatisticsGatherer stats;
     for (std::size_t i = 0; i < pairs; ++i) {
-        draw_normals(rng, normals);
-        const double up = simulate_asian_path(spec, market, normals.data()).arithmetic_payoff;
-        for (double& z : normals) {
+        draw_normals(rng, p.normals);
+        const double up = simulate_asian_path(p.spec, p.market, p.normals.data()).arithmetic_payoff;
+        for (double& z : p.normals) {
             z = -z;
         }
-        const double down = simulate_asian_path(spec, market, normals.data()).arithmetic_payoff;
+        const double down = simulate_asian_path(p.spec, p.market, p.normals.data()).arithmetic_payoff;
         stats.add(0.5 * (up + down));
     }
     return to_result(stats, 2 * pairs);
@@ -52,16 +128,20 @@ PricingResult price_antithetic(const AsianSpec& spec, const MarketData& market,
 
 PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,
                                const AsianRun& run, RandomGen& rng) {
+    Pricer p{spec, market, run.method, geometric_asian_call(spec, market),
+             std::vector<double>(spec.dates)};
     if (run.method == AsianMethod::antithetic) {
-        return price_antithetic(spec, market, run.paths, rng);
+        return price_antithetic(p, run.paths, rng);
     }
-    return price_plain(spec, market, run.paths, rng);
+    return price_with_controls(p, run, rng);
 }
 
 std::string_view asian_method_name(AsianMethod method) {
     switch (method) {
-        case AsianMethod::plain:      return "plain";
-        case AsianMethod::antithetic: return "antithetic";
+        case AsianMethod::plain:            return "plain";
+        case AsianMethod::antithetic:       return "antithetic";
+        case AsianMethod::geometric_payoff: return "geometric payoff";
+        case AsianMethod::geometric_cv:     return "geometric CV";
     }
     return "unknown";
 }
