@@ -101,7 +101,8 @@ TEST_CASE("Every method gives the deterministic price at zero volatility", "[asi
     const double exact = engine::price_asian_call(MONTHLY, flat, {engine::AsianMethod::plain, 1000}, rng_plain).price;
     REQUIRE(engine::geometric_asian_call(MONTHLY, flat) > 0.0);
     for (auto method : {engine::AsianMethod::antithetic, engine::AsianMethod::geometric_cv,
-                        engine::AsianMethod::delta_cv, engine::AsianMethod::geometric_delta_cv}) {
+                        engine::AsianMethod::delta_cv, engine::AsianMethod::geometric_delta_cv,
+                        engine::AsianMethod::antithetic_geometric_cv}) {
         engine::MersenneTwisterGen rng(2);
         const auto mc = engine::price_asian_call(MONTHLY, flat, {method, 2000, 200}, rng);
         REQUIRE(mc.price == Catch::Approx(exact).epsilon(1e-9));
@@ -127,4 +128,18 @@ TEST_CASE("Methods without a control draw no pilot", "[asian]") {
         const auto without = engine::price_asian_call(MONTHLY, MARKET, {method, 2000, 0}, b);
         REQUIRE(with_pilot.price == without.price);
     }
+}
+
+TEST_CASE("Antithetic pairs with the geometric control agree and beat the geometric control", "[asian][geometric]") {
+    engine::MersenneTwisterGen rng_geo(31);
+    engine::MersenneTwisterGen rng_both(32);
+    const auto geo = engine::price_asian_call(MONTHLY, MARKET,
+                                              {engine::AsianMethod::geometric_cv, 400'000, 10'000}, rng_geo);
+    const auto both = engine::price_asian_call(MONTHLY, MARKET,
+                                               {engine::AsianMethod::antithetic_geometric_cv, 400'000, 10'000},
+                                               rng_both);
+    const double se = std::sqrt(geo.standard_error * geo.standard_error
+                              + both.standard_error * both.standard_error);
+    REQUIRE(sigmas_from(geo.price, both.price, se) < 4.0);
+    REQUIRE(both.path_count == 400'000);
 }

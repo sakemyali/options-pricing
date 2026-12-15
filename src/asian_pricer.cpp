@@ -41,11 +41,11 @@ bool uses_hedge(AsianMethod method) {
 
 bool uses_geometric(AsianMethod method) {
     return method == AsianMethod::geometric_cv || method == AsianMethod::combined_cv
-        || method == AsianMethod::geometric_delta_cv;
+        || method == AsianMethod::geometric_delta_cv || method == AsianMethod::antithetic_geometric_cv;
 }
 
 bool is_paired(AsianMethod method) {
-    return method == AsianMethod::antithetic;
+    return method == AsianMethod::antithetic || method == AsianMethod::antithetic_geometric_cv;
 }
 
 bool has_controls(AsianMethod method) {
@@ -208,6 +208,7 @@ std::string_view asian_method_name(AsianMethod method) {
         case AsianMethod::combined_cv:      return "combined_cv";
         case AsianMethod::delta_cv:         return "delta_cv";
         case AsianMethod::geometric_delta_cv: return "geometric_delta_cv";
+        case AsianMethod::antithetic_geometric_cv: return "antithetic_geometric_cv";
     }
     return "unknown";
 }
@@ -215,7 +216,8 @@ std::string_view asian_method_name(AsianMethod method) {
 std::optional<AsianMethod> parse_asian_method(std::string_view name) {
     for (AsianMethod m : {AsianMethod::plain, AsianMethod::antithetic, AsianMethod::geometric_payoff,
                           AsianMethod::geometric_cv, AsianMethod::neural_cv, AsianMethod::combined_cv,
-                          AsianMethod::delta_cv, AsianMethod::geometric_delta_cv}) {
+                          AsianMethod::delta_cv, AsianMethod::geometric_delta_cv,
+                          AsianMethod::antithetic_geometric_cv}) {
         if (asian_method_name(m) == name) {
             return m;
         }

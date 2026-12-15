@@ -341,6 +341,7 @@ int print_asian(std::ostream& out, int argc, char** argv) {
     const TimedResult plain = time_asian(a, engine::AsianMethod::plain, nullptr, a.seed);
     print_asian_row(out, engine::AsianMethod::plain, plain, plain);
     for (auto method : {engine::AsianMethod::antithetic, engine::AsianMethod::geometric_cv,
+                        engine::AsianMethod::antithetic_geometric_cv,
                         engine::AsianMethod::delta_cv, engine::AsianMethod::geometric_delta_cv}) {
         print_asian_row(out, method, time_asian(a, method, nullptr, a.seed), plain);
     }
@@ -434,7 +435,7 @@ void engine::cli::print_usage(std::ostream& out) {
         << "  --hedge FILE            (asian) hedge network for neural_cv\n"
         << "  --residual-hedge FILE   (asian) hedge network for combined_cv\n"
         << "  --method NAME           (asian-study) plain|antithetic|geometric_cv|delta_cv|\n"
-        << "                          geometric_delta_cv|neural_cv|combined_cv\n"
+        << "                          geometric_delta_cv|antithetic_geometric_cv|neural_cv|combined_cv\n"
         << "  --replications N        (asian-study) independent seeds seed, seed+1, ...\n"
         << "  asian defaults: S=100 K=100 r=0.05 sigma=0.20 T=1 paths=100000\n";
 }

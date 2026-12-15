@@ -11,7 +11,7 @@
 namespace engine {
 
 enum class AsianMethod { plain, antithetic, geometric_payoff, geometric_cv, neural_cv, combined_cv,
-                         delta_cv, geometric_delta_cv };
+                         delta_cv, geometric_delta_cv, antithetic_geometric_cv };
 
 struct AsianRun {
     AsianMethod method;
