@@ -55,6 +55,8 @@ def summarize(runs, paths, reference):
 
 
 def compare(m, base):
+    if m is base:
+        return 1.0, 0.0, 1.0, 0.0
     ratio = base["var"] / m["var"]
     ratio_se = ratio * math.sqrt(base["var_cv2"] + m["var_cv2"])
     eff = ratio * base["seconds"] / m["seconds"]
@@ -67,6 +69,8 @@ def seconds_for_target(m):
 
 
 def fmt(value, err):
+    if err == 0:
+        return "1 (itself)"
     digits = max(0, 2 - int(math.floor(math.log10(abs(err))))) if err > 0 else 2
     digits = min(digits, 4)
     return f"{value:.{digits}f} ± {err:.{digits}f}"
@@ -181,7 +185,7 @@ def efficiency_figure(results, path):
         ax.set_title(title)
         ax.set_xlabel("improvement over plain Monte Carlo")
     axes[0].invert_yaxis()
-    axes[1].legend(loc="lower right", fontsize=8)
+    axes[1].legend(loc="upper right", fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
 
