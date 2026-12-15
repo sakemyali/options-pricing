@@ -15,6 +15,8 @@ struct DenseLayer {
     std::vector<double> biases;
 };
 
+double fast_tanh(double x);
+
 class HedgeNetwork : public Hedge {
 public:
     static constexpr int INPUTS = 3;
@@ -25,9 +27,11 @@ public:
     double evaluate(double time_fraction, double log_moneyness, double log_average_moneyness) const;
     double ratio(const HedgeState& state) const override;
     std::size_t parameter_count() const;
+    void use_fast_tanh(bool on);
 
 private:
     std::vector<DenseLayer> layers_;
+    bool fast_tanh_ = false;
     mutable std::vector<double> input_;
     mutable std::vector<double> output_;
 };

@@ -133,6 +133,17 @@ TEST_CASE("Hedge network file with data after the last layer is rejected", "[hed
     std::remove(path.c_str());
 }
 
+TEST_CASE("Fast tanh stays within 1e-4 of std::tanh", "[hedge]") {
+    double worst = 0.0;
+    for (int i = -9000; i <= 9000; ++i) {
+        const double x = i / 1000.0;
+        worst = std::max(worst, std::abs(engine::fast_tanh(x) - std::tanh(x)));
+    }
+    REQUIRE(worst < 1e-4);
+    REQUIRE(engine::fast_tanh(50.0) == 1.0);
+    REQUIRE(engine::fast_tanh(-50.0) == -1.0);
+}
+
 TEST_CASE("Network controls give the deterministic price at zero volatility", "[hedge][edge]") {
     const engine::MarketData flat{100.0, 0.05, 0.0};
     const auto net = random_network(91);

@@ -1,4 +1,5 @@
 #include "engine/hedge_network.h"
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <stdexcept>
@@ -84,7 +85,7 @@ double HedgeNetwork::evaluate(double time_fraction, double log_moneyness,
             for (int i = 0; i < layer.inputs; ++i) {
                 sum += row[i] * input_[i];
             }
-            output_[o] = (l == last) ? sum : std::tanh(sum);
+            output_[o] = (l == last) ? sum : (fast_tanh_ ? fast_tanh(sum) : std::tanh(sum));
         }
         input_.swap(output_);
     }
@@ -93,6 +94,17 @@ double HedgeNetwork::evaluate(double time_fraction, double log_moneyness,
 
 double HedgeNetwork::ratio(const HedgeState& state) const {
     return evaluate(state.time_fraction, state.log_moneyness, state.log_average_moneyness);
+}
+
+void HedgeNetwork::use_fast_tanh(bool on) {
+    fast_tanh_ = on;
+}
+
+double fast_tanh(double x) {
+    const double x2 = x * x;
+    const double p = x * (135135.0 + x2 * (17325.0 + x2 * (378.0 + x2)));
+    const double q = 135135.0 + x2 * (62370.0 + x2 * (3150.0 + 28.0 * x2));
+    return std::clamp(p / q, -1.0, 1.0);
 }
 
 std::size_t HedgeNetwork::parameter_count() const {

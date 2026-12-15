@@ -373,6 +373,7 @@ int write_asian_study(std::ostream& out, std::ostream& err, int argc, char** arg
             err << "error: " << e.what() << "\n";
             return 3;
         }
+        hedge->use_fast_tanh(has_flag(argc, argv, "--fast-tanh"));
     }
     const std::uint64_t reps = get_flag_uint64(argc, argv, "--replications").value_or(1);
     out << "method,seed,price,se,seconds\n" << std::setprecision(17);
@@ -436,6 +437,7 @@ void engine::cli::print_usage(std::ostream& out) {
         << "  --residual-hedge FILE   (asian) hedge network for combined_cv\n"
         << "  --method NAME           (asian-study) plain|antithetic|geometric_cv|delta_cv|\n"
         << "                          geometric_delta_cv|antithetic_geometric_cv|neural_cv|combined_cv\n"
+        << "  --fast-tanh             (asian-study) rational tanh in the network instead of std::tanh\n"
         << "  --replications N        (asian-study) independent seeds seed, seed+1, ...\n"
         << "  asian defaults: S=100 K=100 r=0.05 sigma=0.20 T=1 paths=100000\n";
 }
