@@ -357,7 +357,12 @@ int engine::cli::run_asian_study(std::ostream& out, std::ostream& err, int argc,
     }
     std::optional<engine::HedgeNetwork> hedge;
     if (auto path = get_flag_value(argc, argv, "--hedge")) {
-        hedge = engine::HedgeNetwork::load(std::string{*path});
+        try {
+            hedge = engine::HedgeNetwork::load(std::string{*path});
+        } catch (const std::exception& e) {
+            err << "error: " << e.what() << "\n";
+            return 3;
+        }
     }
     const std::uint64_t reps = get_flag_uint64(argc, argv, "--replications").value_or(1);
     out << "method,seed,price,se,seconds\n" << std::setprecision(17);
