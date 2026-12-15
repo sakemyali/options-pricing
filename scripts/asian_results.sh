@@ -33,8 +33,12 @@ study() {
     case_name=$1 method=$2 network=$3 paths=$4 reps=$5 run_seed=$6 flags=$7
     file="${case_name}__${method}__${network}__${paths}.csv"
     hedge=""
-    if [ "$network" != "none" ]; then
-        hedge="--hedge models/asian_$network.txt"
+    net=${network%@fast}
+    if [ "$net" != "none" ]; then
+        hedge="--hedge models/asian_$net.txt"
+    fi
+    if [ "$net" != "$network" ]; then
+        hedge="$hedge --fast-tanh"
     fi
     if [ "$RESUME" != 1 ] || [ ! -s "$RAW/$file" ]; then
         $PIN $ENGINE asian-study $flags --method "$method" $hedge --paths "$paths" \
@@ -62,6 +66,7 @@ all_methods() {
     study "$case_name" combined_cv "${prefix}_residual" "$paths" "$reps" $((first_seed + 40000)) "$flags"
     study "$case_name" delta_cv none "$paths" "$reps" $((first_seed + 50000)) "$flags"
     study "$case_name" geometric_delta_cv none "$paths" "$reps" $((first_seed + 60000)) "$flags"
+    study "$case_name" antithetic_geometric_cv none "$paths" "$reps" $((first_seed + 70000)) "$flags"
 }
 
 if [ "$SKIP_TRAIN" != 1 ]; then
@@ -99,6 +104,15 @@ all_methods hard hard 10000 "$REPS" 3000000 "$HARD"
 study base combined_cv base_residual_w8d1 10000 "$REPS" 4000000 "$BASE"
 study base combined_cv base_residual_w16d2 10000 "$REPS" 4100000 "$BASE"
 study base combined_cv base_residual_w4d1 10000 "$REPS" 4200000 "$BASE"
+fast_seed=4300000
+for net in base_hedge base_residual base_residual_w16d2 base_residual_w8d1 base_residual_w4d1; do
+    method=combined_cv
+    [ "$net" = base_hedge ] && method=neural_cv
+    study base "$method" "$net@fast" 10000 "$REPS" "$fast_seed" "$BASE"
+    fast_seed=$((fast_seed + 10000))
+done
+study hard neural_cv hard_hedge@fast 10000 "$REPS" "$fast_seed" "$HARD"
+study hard combined_cv hard_residual@fast 10000 "$REPS" $((fast_seed + 10000)) "$HARD"
 
 gen_seed=5000000
 for item in $GEN_CASES; do
