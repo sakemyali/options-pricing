@@ -153,7 +153,7 @@ namespace {
                          const TimedResult& r, const TimedResult& plain) {
         const double variance_ratio = std::pow(plain.result.standard_error / r.result.standard_error, 2);
         const double efficiency = variance_ratio * plain.seconds / r.seconds;
-        out << std::left  << std::setw(20) << engine::asian_method_name(method)
+        out << std::left  << std::setw(24) << engine::asian_method_name(method)
             << std::right << std::setw(12) << std::fixed << std::setprecision(6) << r.result.price
             << std::right << std::setw(12) << std::scientific << std::setprecision(3) << r.result.standard_error
             << std::right << std::setw(12) << std::fixed << std::setprecision(1) << r.seconds * 1000.0
@@ -330,14 +330,14 @@ int print_asian(std::ostream& out, int argc, char** argv) {
     out << std::left << std::setw(24) << "Pilot paths" << std::right << std::setw(20) << a.pilot             << "\n";
     out << std::left << std::setw(24) << "Geometric closed form"
         << std::right << std::setw(20) << engine::geometric_asian_call(a.spec, a.market) << "\n";
-    out << "----------------------------------------------------------------------------------\n";
-    out << std::left  << std::setw(20) << "method"
+    out << "--------------------------------------------------------------------------------------\n";
+    out << std::left  << std::setw(24) << "method"
         << std::right << std::setw(12) << "price"
         << std::right << std::setw(12) << "SE"
         << std::right << std::setw(12) << "ms"
         << std::right << std::setw(12) << "var ratio"
         << std::right << std::setw(12) << "efficiency" << "\n";
-    out << "----------------------------------------------------------------------------------\n";
+    out << "--------------------------------------------------------------------------------------\n";
     const TimedResult plain = time_asian(a, engine::AsianMethod::plain, nullptr, a.seed);
     print_asian_row(out, engine::AsianMethod::plain, plain, plain);
     for (auto method : {engine::AsianMethod::antithetic, engine::AsianMethod::geometric_cv,
@@ -353,7 +353,7 @@ int print_asian(std::ostream& out, int argc, char** argv) {
         print_asian_row(out, engine::AsianMethod::combined_cv,
                         time_asian(a, engine::AsianMethod::combined_cv, &*residual, a.seed), plain);
     }
-    out << "----------------------------------------------------------------------------------\n";
+    out << "--------------------------------------------------------------------------------------\n";
     out << "var ratio = (plain SE / SE)^2 at equal paths; efficiency also divides by time\n";
     return 0;
 }
