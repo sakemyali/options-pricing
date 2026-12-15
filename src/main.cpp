@@ -13,6 +13,10 @@ int main(int argc, char** argv) {
         return engine::cli::run_convergence(std::cout, argc, argv);
     } else if (subcommand == "iv") {
         return engine::cli::run_iv(std::cout, std::cerr, argc, argv);
+    } else if (subcommand == "asian") {
+        return engine::cli::run_asian(std::cout, argc, argv);
+    } else if (subcommand == "asian-study") {
+        return engine::cli::run_asian_study(std::cout, std::cerr, argc, argv);
     } else if (subcommand == "compare-opt-internal") {
         return engine::cli::run_compare_opt_internal(std::cout, argc, argv);
     } else if (subcommand == "--help" || subcommand == "-h" || subcommand == "help") {

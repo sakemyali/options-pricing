@@ -1,5 +1,6 @@
 #include "catch_amalgamated.hpp"
 #include "engine/cli.h"
+#include <algorithm>
 #include <sstream>
 #include <string>
 
@@ -82,4 +83,47 @@ TEST_CASE("compare-opt-internal emits elapsed + throughput + label",
     REQUIRE_THAT(oss.str(), Catch::Matchers::ContainsSubstring("[TEST_LBL]"));
     REQUIRE_THAT(oss.str(), Catch::Matchers::ContainsSubstring("elapsed"));
     REQUIRE_THAT(oss.str(), Catch::Matchers::ContainsSubstring("throughput"));
+}
+
+TEST_CASE("asian subcommand prices with every method", "[cli][asian]") {
+    char prog[] = "pricing_engine";
+    char sub[] = "asian";
+    char paths_flag[] = "--paths";
+    char paths[] = "2000";
+    char* argv[] = {prog, sub, paths_flag, paths};
+    std::ostringstream oss;
+    REQUIRE(engine::cli::run_asian(oss, 4, argv) == 0);
+    for (const char* name : {"plain", "antithetic", "geometric_cv", "neural_cv", "combined_cv",
+                             "Geometric closed form"}) {
+        REQUIRE_THAT(oss.str(), Catch::Matchers::ContainsSubstring(name));
+    }
+}
+
+TEST_CASE("asian-study writes one CSV row per seed", "[cli][asian]") {
+    char prog[] = "pricing_engine";
+    char sub[] = "asian-study";
+    char method_flag[] = "--method";
+    char method[] = "geometric_cv";
+    char reps_flag[] = "--replications";
+    char reps[] = "3";
+    char paths_flag[] = "--paths";
+    char paths[] = "500";
+    char* argv[] = {prog, sub, method_flag, method, reps_flag, reps, paths_flag, paths};
+    std::ostringstream out;
+    std::ostringstream err;
+    REQUIRE(engine::cli::run_asian_study(out, err, 8, argv) == 0);
+    const std::string text = out.str();
+    REQUIRE(std::count(text.begin(), text.end(), '\n') == 4);
+    REQUIRE_THAT(text, Catch::Matchers::StartsWith("method,seed,price,se,seconds"));
+}
+
+TEST_CASE("asian-study rejects an unknown method", "[cli][asian]") {
+    char prog[] = "pricing_engine";
+    char sub[] = "asian-study";
+    char method_flag[] = "--method";
+    char method[] = "magic";
+    char* argv[] = {prog, sub, method_flag, method};
+    std::ostringstream out;
+    std::ostringstream err;
+    REQUIRE(engine::cli::run_asian_study(out, err, 4, argv) == 2);
 }
