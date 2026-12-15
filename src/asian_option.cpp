@@ -1,4 +1,5 @@
 #include "engine/asian_option.h"
+#include "engine/hedge_network.h"
 #include "engine/normal_cdf.h"
 #include <algorithm>
 #include <cmath>
@@ -6,17 +7,32 @@
 namespace engine {
 
 AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
-                              const double* normals) {
+                              const double* normals, const HedgeNetwork* hedge) {
     const int n = spec.dates;
     const double dt = spec.expiry / n;
     const double drift = (market.rate - 0.5 * market.volatility * market.volatility) * dt;
     const double diffusion = market.volatility * std::sqrt(dt);
+    const double step_discount = std::exp(-market.rate * dt);
+    const double log_strike = std::log(spec.strike);
 
     double spot = market.spot;
+    double discounted = market.spot;
     double sum = 0.0;
     double log_sum = 0.0;
+    double gain = 0.0;
     for (int k = 0; k < n; ++k) {
-        spot *= std::exp(drift + diffusion * normals[k]);
+        double ratio = 0.0;
+        if (hedge != nullptr) {
+            const double average = (k == 0) ? spot : sum / k;
+            ratio = hedge->evaluate(static_cast<double>(k) / n,
+                                    std::log(spot) - log_strike,
+                                    std::log(average) - log_strike);
+        }
+        const double growth = std::exp(drift + diffusion * normals[k]);
+        spot *= growth;
+        const double next_discounted = discounted * growth * step_discount;
+        gain += ratio * (next_discounted - discounted);
+        discounted = next_discounted;
         sum += spot;
         log_sum += std::log(spot);
     }
@@ -25,6 +41,7 @@ AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
     AsianPath path;
     path.arithmetic_payoff = discount * std::max(sum / n - spec.strike, 0.0);
     path.geometric_payoff = discount * std::max(std::exp(log_sum / n) - spec.strike, 0.0);
+    path.hedge_gain = gain;
     return path;
 }
 

@@ -1,6 +1,7 @@
 #include "engine/asian_pricer.h"
 #include "engine/statistics_gatherer.h"
 #include <array>
+#include <stdexcept>
 #include <vector>
 
 namespace engine {
@@ -20,8 +21,13 @@ struct Pricer {
     const MarketData& market;
     AsianMethod method;
     double geometric_price;
+    const HedgeNetwork* hedge;
     std::vector<double> normals;
 };
+
+bool uses_hedge(AsianMethod method) {
+    return method == AsianMethod::neural_cv;
+}
 
 void draw_normals(RandomGen& rng, std::vector<double>& normals) {
     for (double& z : normals) {
@@ -39,13 +45,17 @@ PricingResult to_result(const StatisticsGatherer& stats, std::size_t paths) {
 
 Observation observe(Pricer& p, RandomGen& rng) {
     draw_normals(rng, p.normals);
-    const AsianPath path = simulate_asian_path(p.spec, p.market, p.normals.data());
+    const AsianPath path = simulate_asian_path(p.spec, p.market, p.normals.data(),
+                                               uses_hedge(p.method) ? p.hedge : nullptr);
     Observation obs{path.arithmetic_payoff, {0.0, 0.0}, 0};
     if (p.method == AsianMethod::geometric_payoff) {
         obs.target = path.geometric_payoff;
     }
     if (p.method == AsianMethod::geometric_cv) {
         obs.controls[obs.count++] = path.geometric_payoff - p.geometric_price;
+    }
+    if (uses_hedge(p.method)) {
+        obs.controls[obs.count++] = path.hedge_gain;
     }
     return obs;
 }
@@ -114,11 +124,11 @@ PricingResult price_antithetic(Pricer& p, std::size_t paths, RandomGen& rng) {
     StatisticsGatherer stats;
     for (std::size_t i = 0; i < pairs; ++i) {
         draw_normals(rng, p.normals);
-        const double up = simulate_asian_path(p.spec, p.market, p.normals.data()).arithmetic_payoff;
+        const double up = simulate_asian_path(p.spec, p.market, p.normals.data(), nullptr).arithmetic_payoff;
         for (double& z : p.normals) {
             z = -z;
         }
-        const double down = simulate_asian_path(p.spec, p.market, p.normals.data()).arithmetic_payoff;
+        const double down = simulate_asian_path(p.spec, p.market, p.normals.data(), nullptr).arithmetic_payoff;
         stats.add(0.5 * (up + down));
     }
     return to_result(stats, 2 * pairs);
@@ -128,7 +138,10 @@ PricingResult price_antithetic(Pricer& p, std::size_t paths, RandomGen& rng) {
 
 PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,
                                const AsianRun& run, RandomGen& rng) {
-    Pricer p{spec, market, run.method, geometric_asian_call(spec, market),
+    if (uses_hedge(run.method) && run.hedge == nullptr) {
+        throw std::invalid_argument("this Asian method needs a hedge network");
+    }
+    Pricer p{spec, market, run.method, geometric_asian_call(spec, market), run.hedge,
              std::vector<double>(spec.dates)};
     if (run.method == AsianMethod::antithetic) {
         return price_antithetic(p, run.paths, rng);
@@ -142,6 +155,7 @@ std::string_view asian_method_name(AsianMethod method) {
         case AsianMethod::antithetic:       return "antithetic";
         case AsianMethod::geometric_payoff: return "geometric payoff";
         case AsianMethod::geometric_cv:     return "geometric CV";
+        case AsianMethod::neural_cv:        return "neural CV";
     }
     return "unknown";
 }

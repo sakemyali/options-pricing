@@ -5,6 +5,8 @@
 
 namespace engine {
 
+class HedgeNetwork;
+
 struct AsianSpec {
     double strike;
     double expiry;
@@ -14,10 +16,11 @@ struct AsianSpec {
 struct AsianPath {
     double arithmetic_payoff;
     double geometric_payoff;
+    double hedge_gain;
 };
 
 AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
-                              const double* normals);
+                              const double* normals, const HedgeNetwork* hedge);
 
 double geometric_asian_call(const AsianSpec& spec, const MarketData& market);
 
