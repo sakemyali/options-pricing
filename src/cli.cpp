@@ -104,6 +104,8 @@ namespace {
         return engine::Option(f.K, f.T, po);
     }
 
+    constexpr std::uint64_t MAX_DATES = 100'000;
+
     struct AsianSetup {
         engine::AsianSpec spec;
         engine::MarketData market;
@@ -114,7 +116,11 @@ namespace {
 
     AsianSetup parse_asian(int argc, char** argv) {
         const Fixture f = parse_fixture(argc, argv, ASIAN_FIXTURE);
-        const int dates = static_cast<int>(get_flag_uint64(argc, argv, "--dates").value_or(12));
+        const std::uint64_t dates_flag = get_flag_uint64(argc, argv, "--dates").value_or(12);
+        if (dates_flag < 1 || dates_flag > MAX_DATES) {
+            throw std::invalid_argument("--dates must be between 1 and 100000");
+        }
+        const int dates = static_cast<int>(dates_flag);
         const std::size_t pilot = get_flag_uint64(argc, argv, "--pilot").value_or(f.paths / 10);
         return {{f.K, f.T, dates}, {f.S, f.r, f.sigma}, f.seed, f.paths, pilot};
     }
@@ -300,7 +306,9 @@ int engine::cli::run_compare_opt_internal(std::ostream& out, int argc, char** ar
     return 0;
 }
 
-int engine::cli::run_asian(std::ostream& out, int argc, char** argv) {
+namespace {
+
+int print_asian(std::ostream& out, int argc, char** argv) {
     const AsianSetup a = parse_asian(argc, argv);
     const auto hedge = load_hedge(out, get_flag_value(argc, argv, "--hedge")
                                        .value_or("models/asian_base_hedge.txt"));
@@ -349,7 +357,7 @@ int engine::cli::run_asian(std::ostream& out, int argc, char** argv) {
     return 0;
 }
 
-int engine::cli::run_asian_study(std::ostream& out, std::ostream& err, int argc, char** argv) {
+int write_asian_study(std::ostream& out, std::ostream& err, int argc, char** argv) {
     const AsianSetup a = parse_asian(argc, argv);
     const auto method = engine::parse_asian_method(get_flag_value(argc, argv, "--method").value_or("plain"));
     if (!method) {
@@ -373,6 +381,26 @@ int engine::cli::run_asian_study(std::ostream& out, std::ostream& err, int argc,
             << r.result.price << ',' << r.result.standard_error << ',' << r.seconds << "\n";
     }
     return 0;
+}
+
+}
+
+int engine::cli::run_asian(std::ostream& out, int argc, char** argv) {
+    try {
+        return print_asian(out, argc, argv);
+    } catch (const std::exception& e) {
+        out << "error: " << e.what() << "\n";
+        return 2;
+    }
+}
+
+int engine::cli::run_asian_study(std::ostream& out, std::ostream& err, int argc, char** argv) {
+    try {
+        return write_asian_study(out, err, argc, argv);
+    } catch (const std::exception& e) {
+        err << "error: " << e.what() << "\n";
+        return 2;
+    }
 }
 
 void engine::cli::print_usage(std::ostream& out) {

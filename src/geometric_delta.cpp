@@ -22,6 +22,9 @@ double GeometricDelta::ratio(const HedgeState& state) const {
     const double remaining = static_cast<double>(dates_ - k) / dates_;
     const double mean = state.log_sum / dates_ + remaining * state.log_spot + drift_[k];
     const double variance = variance_[k];
+    if (variance <= 0.0) {
+        return (mean > log_strike_) ? discount_[k] * std::exp(mean - state.log_spot) * remaining : 0.0;
+    }
     const double d1 = (mean - log_strike_ + variance) / std::sqrt(variance);
     return discount_[k] * std::exp(mean + 0.5 * variance - state.log_spot) * normal_cdf(d1) * remaining;
 }

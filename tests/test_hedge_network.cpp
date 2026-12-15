@@ -3,8 +3,12 @@
 #include "engine/hedge_network.h"
 #include "engine/random_gen.h"
 #include "engine/statistics_gatherer.h"
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
+#include <iterator>
+#include <string>
 #include <stdexcept>
 #include <vector>
 
@@ -116,4 +120,27 @@ TEST_CASE("Combined control variate with random weights agrees with the geometri
     const double se = std::sqrt(geo.standard_error * geo.standard_error + both.standard_error * both.standard_error);
     REQUIRE(std::abs(geo.price - both.price) < 4.0 * se);
     REQUIRE(both.standard_error < 1.05 * geo.standard_error * std::sqrt(2.0));
+}
+
+TEST_CASE("Hedge network file with data after the last layer is rejected", "[hedge][edge]") {
+    std::ifstream good("models/asian_base_residual_w4d1.txt");
+    const std::string text((std::istreambuf_iterator<char>(good)), std::istreambuf_iterator<char>());
+    const std::string path = "build/test_trailing_weights.txt";
+    std::ofstream(path) << text;
+    REQUIRE_NOTHROW(engine::HedgeNetwork::load(path));
+    std::ofstream(path) << text << "4 1\n0.5\n";
+    REQUIRE_THROWS_AS(engine::HedgeNetwork::load(path), std::runtime_error);
+    std::remove(path.c_str());
+}
+
+TEST_CASE("Network controls give the deterministic price at zero volatility", "[hedge][edge]") {
+    const engine::MarketData flat{100.0, 0.05, 0.0};
+    const auto net = random_network(91);
+    engine::MersenneTwisterGen rng_plain(1);
+    const double exact = engine::price_asian_call(MONTHLY, flat, {engine::AsianMethod::plain, 1000}, rng_plain).price;
+    for (auto method : {engine::AsianMethod::neural_cv, engine::AsianMethod::combined_cv}) {
+        engine::MersenneTwisterGen rng(2);
+        const auto mc = engine::price_asian_call(MONTHLY, flat, {method, 2000, 200, &net}, rng);
+        REQUIRE(mc.price == Catch::Approx(exact).epsilon(1e-9));
+    }
 }

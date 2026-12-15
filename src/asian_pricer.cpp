@@ -2,6 +2,7 @@
 #include "engine/geometric_delta.h"
 #include "engine/statistics_gatherer.h"
 #include <array>
+#include <cmath>
 #include <stdexcept>
 #include <vector>
 
@@ -43,6 +44,14 @@ bool uses_geometric(AsianMethod method) {
         || method == AsianMethod::geometric_delta_cv;
 }
 
+bool is_paired(AsianMethod method) {
+    return method == AsianMethod::antithetic;
+}
+
+bool has_controls(AsianMethod method) {
+    return uses_geometric(method) || uses_hedge(method);
+}
+
 void draw_normals(RandomGen& rng, std::vector<double>& normals) {
     for (double& z : normals) {
         z = rng.next_normal();
@@ -74,6 +83,42 @@ Observation observe(Pricer& p, RandomGen& rng) {
     return obs;
 }
 
+Observation observe_pair(Pricer& p, RandomGen& rng) {
+    draw_normals(rng, p.normals);
+    const AsianPath up = simulate_asian_path(p.spec, p.market, p.normals.data(), nullptr);
+    for (double& z : p.normals) {
+        z = -z;
+    }
+    const AsianPath down = simulate_asian_path(p.spec, p.market, p.normals.data(), nullptr);
+    Observation obs{0.5 * (up.arithmetic_payoff + down.arithmetic_payoff), {0.0, 0.0}, 0};
+    if (uses_geometric(p.method)) {
+        obs.controls[obs.count++] = 0.5 * (up.geometric_payoff + down.geometric_payoff) - p.geometric_price;
+    }
+    return obs;
+}
+
+void validate(const AsianSpec& spec, const MarketData& market, const AsianRun& run) {
+    const bool finite = std::isfinite(spec.strike) && std::isfinite(spec.expiry)
+                     && std::isfinite(market.spot) && std::isfinite(market.rate)
+                     && std::isfinite(market.volatility);
+    if (!finite || spec.dates < 1 || spec.strike <= 0.0 || spec.expiry <= 0.0
+        || market.spot <= 0.0 || market.volatility < 0.0) {
+        throw std::invalid_argument("Asian option needs dates >= 1, positive spot, strike and expiry, "
+                                    "and volatility >= 0");
+    }
+    if (run.paths < 4) {
+        throw std::invalid_argument("Asian pricer needs at least 4 paths");
+    }
+}
+
+Observation observe_unit(Pricer& p, RandomGen& rng) {
+    return is_paired(p.method) ? observe_pair(p, rng) : observe(p, rng);
+}
+
+bool is_degenerate(double sxx, double mean, double size) {
+    return sxx <= 1e-12 * size * (mean * mean + 1.0);
+}
+
 std::array<double, MAX_CONTROLS> fit_coefficients(const std::vector<Observation>& pilot) {
     std::array<double, MAX_CONTROLS> beta{0.0, 0.0};
     if (pilot.size() < 2 || pilot[0].count == 0) {
@@ -100,58 +145,49 @@ std::array<double, MAX_CONTROLS> fit_coefficients(const std::vector<Observation>
             }
         }
     }
-    if (m == 1) {
-        beta[0] = (sxx[0][0] > 0.0) ? sxy[0] / sxx[0][0] : 0.0;
-        return beta;
-    }
+    const bool flat0 = is_degenerate(sxx[0][0], mean_x[0], size);
+    const bool flat1 = m < 2 || is_degenerate(sxx[1][1], mean_x[1], size);
     const double det = sxx[0][0] * sxx[1][1] - sxx[0][1] * sxx[1][0];
-    if (det <= 0.0) {
-        return beta;
+    if (!flat0 && !flat1 && det > 1e-12 * sxx[0][0] * sxx[1][1]) {
+        beta[0] = (sxy[0] * sxx[1][1] - sxy[1] * sxx[0][1]) / det;
+        beta[1] = (sxy[1] * sxx[0][0] - sxy[0] * sxx[1][0]) / det;
+    } else if (!flat0) {
+        beta[0] = sxy[0] / sxx[0][0];
+    } else if (!flat1) {
+        beta[1] = sxy[1] / sxx[1][1];
     }
-    beta[0] = (sxy[0] * sxx[1][1] - sxy[1] * sxx[0][1]) / det;
-    beta[1] = (sxy[1] * sxx[0][0] - sxy[0] * sxx[1][0]) / det;
     return beta;
 }
 
 PricingResult price_with_controls(Pricer& p, const AsianRun& run, RandomGen& rng) {
     std::vector<Observation> pilot;
-    pilot.reserve(run.pilot_paths);
-    for (std::size_t i = 0; i < run.pilot_paths; ++i) {
-        pilot.push_back(observe(p, rng));
+    const std::size_t per_unit = is_paired(p.method) ? 2 : 1;
+    const std::size_t pilot_units = has_controls(p.method) ? run.pilot_paths / per_unit : 0;
+    const std::size_t units = run.paths / per_unit;
+    pilot.reserve(pilot_units);
+    for (std::size_t i = 0; i < pilot_units; ++i) {
+        pilot.push_back(observe_unit(p, rng));
     }
     const std::array<double, MAX_CONTROLS> beta = fit_coefficients(pilot);
 
     StatisticsGatherer stats;
-    for (std::size_t i = 0; i < run.paths; ++i) {
-        const Observation o = observe(p, rng);
+    for (std::size_t i = 0; i < units; ++i) {
+        const Observation o = observe_unit(p, rng);
         double value = o.target;
         for (int j = 0; j < o.count; ++j) {
             value -= beta[j] * o.controls[j];
         }
         stats.add(value);
     }
-    return to_result(stats, run.paths);
+    return to_result(stats, units * per_unit);
 }
 
-PricingResult price_antithetic(Pricer& p, std::size_t paths, RandomGen& rng) {
-    const std::size_t pairs = paths / 2;
-    StatisticsGatherer stats;
-    for (std::size_t i = 0; i < pairs; ++i) {
-        draw_normals(rng, p.normals);
-        const double up = simulate_asian_path(p.spec, p.market, p.normals.data(), nullptr).arithmetic_payoff;
-        for (double& z : p.normals) {
-            z = -z;
-        }
-        const double down = simulate_asian_path(p.spec, p.market, p.normals.data(), nullptr).arithmetic_payoff;
-        stats.add(0.5 * (up + down));
-    }
-    return to_result(stats, 2 * pairs);
-}
 
 }
 
 PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,
                                const AsianRun& run, RandomGen& rng) {
+    validate(spec, market, run);
     if (uses_network(run.method) && run.hedge == nullptr) {
         throw std::invalid_argument("this Asian method needs a hedge");
     }
@@ -159,9 +195,6 @@ PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,
     const Hedge* hedge = uses_delta(run.method) ? &delta : run.hedge;
     Pricer p{spec, market, run.method, geometric_asian_call(spec, market), hedge,
              std::vector<double>(spec.dates)};
-    if (run.method == AsianMethod::antithetic) {
-        return price_antithetic(p, run.paths, rng);
-    }
     return price_with_controls(p, run, rng);
 }
 

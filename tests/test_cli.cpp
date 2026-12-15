@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <sstream>
 #include <string>
+#include <vector>
 
 TEST_CASE("price subcommand emits Hull Set 1 BS call price",
           "[cli][price]") {
@@ -126,4 +127,27 @@ TEST_CASE("asian-study rejects an unknown method", "[cli][asian]") {
     std::ostringstream out;
     std::ostringstream err;
     REQUIRE(engine::cli::run_asian_study(out, err, 4, argv) == 2);
+}
+
+TEST_CASE("asian-study rejects bad arguments with exit code 2", "[cli][asian][edge]") {
+    const std::vector<std::vector<std::string>> cases = {
+        {"--method", "plain", "--dates", "-3"},
+        {"--method", "plain", "--dates", "0"},
+        {"--method", "plain", "--paths", "0"},
+        {"--method", "plain", "--strike", "-1"},
+        {"--method", "plain", "--expiry", "0"},
+        {"--method", "neural_cv"},
+    };
+    for (const auto& flags : cases) {
+        std::vector<std::string> words = {"pricing_engine", "asian-study"};
+        words.insert(words.end(), flags.begin(), flags.end());
+        std::vector<char*> argv;
+        for (auto& w : words) {
+            argv.push_back(w.data());
+        }
+        std::ostringstream out;
+        std::ostringstream err;
+        REQUIRE(engine::cli::run_asian_study(out, err, static_cast<int>(argv.size()), argv.data()) == 2);
+        REQUIRE_THAT(err.str(), Catch::Matchers::StartsWith("error:"));
+    }
 }

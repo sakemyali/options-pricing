@@ -65,6 +65,9 @@ HedgeNetwork HedgeNetwork::load(const std::string& path) {
     for (int i = 0; i < count; ++i) {
         layers.push_back(read_layer(in));
     }
+    if (!(in >> std::ws).eof()) {
+        throw std::runtime_error("hedge network file: data after the last layer");
+    }
     return HedgeNetwork(std::move(layers));
 }
 

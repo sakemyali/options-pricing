@@ -3,6 +3,7 @@
 #include "engine/black_scholes.h"
 #include "engine/pay_off.h"
 #include <cmath>
+#include <stdexcept>
 
 namespace {
     const engine::MarketData MARKET{100.0, 0.05, 0.20};
@@ -92,4 +93,38 @@ TEST_CASE("Geometric control variate with an empty pilot is plain Monte Carlo", 
     const auto plain = engine::price_asian_call(MONTHLY, MARKET, {engine::AsianMethod::plain, 2000}, a);
     const auto cv = engine::price_asian_call(MONTHLY, MARKET, {engine::AsianMethod::geometric_cv, 2000, 0}, b);
     REQUIRE(cv.price == plain.price);
+}
+
+TEST_CASE("Every method gives the deterministic price at zero volatility", "[asian][edge]") {
+    const engine::MarketData flat{100.0, 0.05, 0.0};
+    engine::MersenneTwisterGen rng_plain(1);
+    const double exact = engine::price_asian_call(MONTHLY, flat, {engine::AsianMethod::plain, 1000}, rng_plain).price;
+    REQUIRE(engine::geometric_asian_call(MONTHLY, flat) > 0.0);
+    for (auto method : {engine::AsianMethod::antithetic, engine::AsianMethod::geometric_cv,
+                        engine::AsianMethod::delta_cv, engine::AsianMethod::geometric_delta_cv}) {
+        engine::MersenneTwisterGen rng(2);
+        const auto mc = engine::price_asian_call(MONTHLY, flat, {method, 2000, 200}, rng);
+        REQUIRE(mc.price == Catch::Approx(exact).epsilon(1e-9));
+    }
+}
+
+TEST_CASE("Asian pricer rejects invalid inputs", "[asian][edge]") {
+    engine::MersenneTwisterGen rng(1);
+    const engine::AsianRun run{engine::AsianMethod::plain, 1000};
+    REQUIRE_THROWS_AS(engine::price_asian_call({100.0, 1.0, 0}, MARKET, run, rng), std::invalid_argument);
+    REQUIRE_THROWS_AS(engine::price_asian_call({-1.0, 1.0, 12}, MARKET, run, rng), std::invalid_argument);
+    REQUIRE_THROWS_AS(engine::price_asian_call({100.0, 0.0, 12}, MARKET, run, rng), std::invalid_argument);
+    REQUIRE_THROWS_AS(engine::price_asian_call(MONTHLY, {100.0, 0.05, -0.2}, run, rng), std::invalid_argument);
+    REQUIRE_THROWS_AS(engine::price_asian_call(MONTHLY, MARKET, {engine::AsianMethod::plain, 0}, rng),
+                      std::invalid_argument);
+}
+
+TEST_CASE("Methods without a control draw no pilot", "[asian]") {
+    for (auto method : {engine::AsianMethod::plain, engine::AsianMethod::antithetic}) {
+        engine::MersenneTwisterGen a(9);
+        engine::MersenneTwisterGen b(9);
+        const auto with_pilot = engine::price_asian_call(MONTHLY, MARKET, {method, 2000, 500}, a);
+        const auto without = engine::price_asian_call(MONTHLY, MARKET, {method, 2000, 0}, b);
+        REQUIRE(with_pilot.price == without.price);
+    }
 }
