@@ -16,7 +16,7 @@
   "reference": null,
   "info": "results/asian/train_base_residual_w16d2.json",
   "device": "NVIDIA RTX 6000 Ada Generation",
-  "train_seconds": 4.408370668068528,
+  "train_seconds": 4.407960928976536,
   "final_loss": 0.023227740079164505,
   "check_variance_ratio": 3051.58203125,
   "geometric_beta": 1.0119065046310425,

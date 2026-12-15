@@ -16,7 +16,7 @@
   "reference": null,
   "info": "results/asian/train_hard_hedge.json",
   "device": "NVIDIA RTX 6000 Ada Generation",
-  "train_seconds": 7.172486448660493,
+  "train_seconds": 7.137419340200722,
   "final_loss": 30.61977195739746,
   "check_variance_ratio": 69.13810729980469,
   "geometric_beta": 0.0,
