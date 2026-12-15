@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-METHODS = ["plain", "antithetic", "geometric_cv", "neural_cv", "combined_cv"]
+METHODS = ["plain", "antithetic", "geometric_cv", "delta_cv", "geometric_delta_cv", "neural_cv", "combined_cv"]
 TARGET_SE = 1e-3
 
 
@@ -107,24 +107,28 @@ def main_table(case, paths, refs, results):
 
 def training_table(out, results):
     lines = [f"Pricing cost is one core of the CPU to reach a standard error of {TARGET_SE:g}. "
-             "Training time is wall-clock on the GPU.", "",
-             "| network | case | parameters | training s | pricing s at target | geometric s at target "
-             "| plain s at target | pricings to repay vs plain | pricings to repay vs geometric |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "Training time is wall-clock on the GPU. The analytic baseline is delta_cv for a "
+             "hedge network and geometric_delta_cv for a residual network.", "",
+             "| network | case | parameters | training s | network s at target | analytic s at target "
+             "| geometric s at target | plain s at target | repaid vs plain after | repaid vs geometric after "
+             "| repaid vs analytic after |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for info_path in sorted(out.glob("train_*.json")):
         info = json.loads(info_path.read_text())
         network = info_path.stem.removeprefix("train_")
         case = network.split("_")[0]
-        method = "neural_cv" if network.endswith("hedge") else "combined_cv"
+        method, analytic = (("neural_cv", "delta_cv") if network.endswith("hedge")
+                            else ("combined_cv", "geometric_delta_cv"))
         key = (case, method, network, 10000)
         if key not in results:
             continue
         m = seconds_for_target(results[key])
+        a = seconds_for_target(results[(case, analytic, "none", 10000)])
         g = seconds_for_target(results[(case, "geometric_cv", "none", 10000)])
         p = seconds_for_target(results[(case, "plain", "none", 10000)])
         repay = lambda base: f"{math.ceil(info['train_seconds'] / (base - m))}" if base > m else "never"
         lines.append(f"| {network} | {case} | {info['parameters']} | {info['train_seconds']:.1f} "
-                     f"| {m:.3f} | {g:.4f} | {p:.3f} | {repay(p)} | {repay(g)} |")
+                     f"| {m:.3f} | {a:.4f} | {g:.4f} | {p:.3f} | {repay(p)} | {repay(g)} | {repay(a)} |")
     return "\n".join(lines)
 
 
@@ -139,25 +143,31 @@ def case_sort_key(case):
     return (kind, float(value))
 
 
+GEN_METHODS = [("geometric_cv", "none"), ("delta_cv", "none"), ("geometric_delta_cv", "none"),
+               ("neural_cv", "base_hedge"), ("combined_cv", "base_residual")]
+
+
 def generalization_table(results):
-    lines = ["Networks trained only at the base case (S=K=100, sigma=0.2, T=1) and used unchanged.", "",
-             "| case | geometric var ratio | neural var ratio | combined var ratio | neural coverage "
-             "| combined coverage | combined efficiency vs geometric |",
-             "|---|---|---|---|---|---|---|"]
+    names = [m for m, _ in GEN_METHODS]
+    lines = ["Networks trained only at the base case (S=K=100, sigma=0.2, T=1) and used unchanged. "
+             "Variance ratio against plain Monte Carlo, then 95% coverage.", "",
+             "| case | " + " | ".join(names) + " | combined_cv efficiency vs geometric_cv |",
+             "|---|" + "---|" * (len(names) + 1)]
     for case in generalization_cases(results):
         plain = results[(case, "plain", "none", 10000)]
-        geo = results[(case, "geometric_cv", "none", 10000)]
-        nn = results[(case, "neural_cv", "base_hedge", 10000)]
+        cells = [fmt(*compare(results[(case, m, n, 10000)], plain)[:2]) for m, n in GEN_METHODS]
         both = results[(case, "combined_cv", "base_residual", 10000)]
-        cells = [fmt(*compare(m, plain)[:2]) for m in (geo, nn, both)]
-        _, _, eff, eff_se = compare(both, geo)
-        lines.append(f"| {case.removeprefix('gen_')} | {' | '.join(cells)} "
-                     f"| {nn['coverage']:.2f} | {both['coverage']:.2f} | {fmt(eff, eff_se)} |")
+        _, _, eff, eff_se = compare(both, results[(case, "geometric_cv", "none", 10000)])
+        lines.append(f"| {case.removeprefix('gen_')} | {' | '.join(cells)} | {fmt(eff, eff_se)} |")
+    lines += ["", "| case | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+    for case in generalization_cases(results):
+        cells = [f"{results[(case, m, n, 10000)]['coverage']:.3f}" for m, n in GEN_METHODS]
+        lines.append(f"| {case.removeprefix('gen_')} | {' | '.join(cells)} |")
     return "\n".join(lines)
 
 
 def efficiency_figure(results, path):
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
     for ax, case, title in zip(axes, ("base", "hard"), ("sigma=0.2, T=1", "sigma=0.5, T=3")):
         plain = results[(case, "plain", "none", 10000)]
         rows = [(k[1], m) for k, m in method_rows(case, 10000, results) if "w" not in k[2].split("_")[-1]]
@@ -182,8 +192,7 @@ def generalization_figure(results, path):
         cases = [c for c in generalization_cases(results) if c == "base" or c.startswith(f"gen_{kind}_")]
         values = [base_value if c == "base" else float(c.split("_")[-1]) for c in cases]
         order = np.argsort(values)
-        for method, network in (("geometric_cv", "none"), ("neural_cv", "base_hedge"),
-                                ("combined_cv", "base_residual")):
+        for method, network in GEN_METHODS:
             stats = [compare(results[(c, method, network, 10000)], results[(c, "plain", "none", 10000)])
                      for c in cases]
             ax.errorbar(np.array(values)[order], np.array([s[0] for s in stats])[order],

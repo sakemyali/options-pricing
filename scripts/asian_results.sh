@@ -9,6 +9,7 @@ PIN_REF=${PIN_REF:-$PIN}
 REPS=${REPS:-400}
 GEN_REPS=${GEN_REPS:-100}
 SKIP_TRAIN=${SKIP_TRAIN:-0}
+RESUME=${RESUME:-0}
 REF_PATHS=${REF_PATHS:-250000000}
 GEN_REF_PATHS=${GEN_REF_PATHS:-10000000}
 ENGINE=./build/pricing_engine
@@ -35,16 +36,20 @@ study() {
     if [ "$network" != "none" ]; then
         hedge="--hedge models/asian_$network.txt"
     fi
-    $PIN $ENGINE asian-study $flags --method "$method" $hedge --paths "$paths" \
-        --pilot $((paths / 10)) --replications "$reps" --seed "$run_seed" > "$RAW/$file"
+    if [ "$RESUME" != 1 ] || [ ! -s "$RAW/$file" ]; then
+        $PIN $ENGINE asian-study $flags --method "$method" $hedge --paths "$paths" \
+            --pilot $((paths / 10)) --replications "$reps" --seed "$run_seed" > "$RAW/$file"
+    fi
     echo "$file,$case_name,$method,$network,$paths,$flags" >> "$RAW/manifest.csv"
 }
 
 reference() {
     case_name=$1 paths=$2 flags=$3
     file="${case_name}__reference.csv"
-    $PIN_REF $ENGINE asian-study $flags --method geometric_cv --paths "$paths" \
-        --pilot 1000000 --replications 4 --seed 900000000 > "$RAW/$file"
+    if [ "$RESUME" != 1 ] || [ ! -s "$RAW/$file" ]; then
+        $PIN_REF $ENGINE asian-study $flags --method geometric_cv --paths "$paths" \
+            --pilot 1000000 --replications 4 --seed 900000000 > "$RAW/$file"
+    fi
     echo "$file,$case_name,reference,none,$paths,$flags" >> "$RAW/references.csv"
 }
 
@@ -55,6 +60,8 @@ all_methods() {
     study "$case_name" geometric_cv none "$paths" "$reps" $((first_seed + 20000)) "$flags"
     study "$case_name" neural_cv "${prefix}_hedge" "$paths" "$reps" $((first_seed + 30000)) "$flags"
     study "$case_name" combined_cv "${prefix}_residual" "$paths" "$reps" $((first_seed + 40000)) "$flags"
+    study "$case_name" delta_cv none "$paths" "$reps" $((first_seed + 50000)) "$flags"
+    study "$case_name" geometric_delta_cv none "$paths" "$reps" $((first_seed + 60000)) "$flags"
 }
 
 if [ "$SKIP_TRAIN" != 1 ]; then
