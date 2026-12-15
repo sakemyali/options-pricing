@@ -37,7 +37,7 @@ Headers and parameter rows are cut from the output above. Theta is per year and 
 - Antithetic variates are a wrapper around any generator that returns z, then -z, then the next z. The printed standard error treats individual payoffs as independent and ignores the correlation within each pair. So the `anti SE` column in `convergence` reads about the same as the plain one. The variance test runs 40 seeds instead. It requires the variance of the antithetic prices to be under 0.81 times the plain one.
 - Finite-difference Greeks take any pricer as a `std::function` and use central differences. The bumps are a relative 1e-4 on spot, 1e-4 on σ and r, and 1e-5 on T. The theta function returns +dV/dT, so callers negate it for the usual sign. On both test fixtures, finite differences over the closed-form price match the closed-form Greeks to a relative 1e-4. The Monte Carlo test reseeds the generator before each evaluation, so bumped and unbumped prices use the same random numbers. At 100K paths and seed 42, delta is then within six times the price's standard error of the closed form.
 - Implied volatility first rejects prices outside the no-arbitrage bounds. It then throws if the bracket σ = 1e-6 to 5.0 does not contain the answer, so a price that needs σ above 5 fails too. Each step takes the Newton update σ - (price error) / vega when vega is above 1e-10 and the result stays inside the bracket. Otherwise it bisects. The bracket then shrinks around the root. By default it stops when the price error is under 1e-8 and throws after 50 iterations.
-- There are 76 test cases in 18 files. Most use the Hull example above. The finite-difference and implied volatility tests also use a second one, S = 49, K = 50, r = 0.05, σ = 0.20, T = 20/52. The tests pin the first example's call and put prices to a relative 1e-10, check put-call parity, round-trip implied volatility to a relative 1e-8, and require Monte Carlo within 3 standard errors of the closed form at 1M paths.
+- There are 106 test cases in 21 files. Most use the Hull example above. The finite-difference and implied volatility tests also use a second one, S = 49, K = 50, r = 0.05, σ = 0.20, T = 20/52. The tests pin the first example's call and put prices to a relative 1e-10, check put-call parity, round-trip implied volatility to a relative 1e-8, and require Monte Carlo within 3 standard errors of the closed form at 1M paths.
 
 ## Build and run
 
@@ -45,7 +45,7 @@ You need `make` and a C++17 compiler. The engine uses only the standard library.
 
 ```sh
 make                          # build/pricing_engine
-make test                     # 67 test cases
+make test                     # 97 test cases
 ./build/test_runner "[.]"     # the other 9: slow Monte Carlo checks and benchmarks
 ./build/pricing_engine --help
 ./build/pricing_engine price --type put --spot 100 --strike 95 --vol 0.3
@@ -84,7 +84,7 @@ The second line reruns every table and both figures in `results/asian/` from scr
 
 `combined_cv` is the geometric control plus a network trained on what it leaves. It removes 2.6 times more variance than the geometric control on the base case and 5.9 times more on the hard one. That is something the analytic delta does not give, since `geometric_delta_cv` barely improves on `geometric_cv`. But the network runs once per path and date, and each run costs far more than a simulation step, so the gain is lost at equal time. Training takes 3.7 to 9.4 seconds on the GPU and never pays back against either classical baseline.
 
-The network rows use a rational approximation of tanh (`asian-study --fast-tanh`, error under 1e-4) instead of `std::tanh`. It cuts a 1217-parameter pricing from 165.16 to 101.87 ms on the base case and makes it 1.6 times as efficient, and the variance ratio does not change beyond seed noise. Free inference would not be enough either. `combined_cv` would then cost what `geometric_cv` costs, so its gain over the geometric control is at most its variance ratio over it, 3348.89 / 1280.75 = 2.6 on the base case and 321.37 / 54.219 = 5.9 on the hard one. Against `antithetic_geometric_cv`, which is 1.34 and 1.47 times as efficient as the geometric control, about 1.9 and 4.0 would be left.
+The network rows use a rational approximation of tanh (`asian-study --fast-tanh`, error under 1e-4) instead of `std::tanh`. It cuts a 1217-parameter pricing from 165.16 to 101.87 ms on the base case and makes it 1.6 times as efficient, and the variance ratio does not change beyond seed noise. Faster inference could still change the answer, within a limit. If it were free, `combined_cv` would cost what `geometric_cv` costs, so its gain over the geometric control is at most its variance ratio over it, 3348.89 / 1280.75 = 2.6 on the base case and 321.37 / 54.219 = 5.9 on the hard one. Against `antithetic_geometric_cv`, which is 1.34 and 1.47 times as efficient as the geometric control, about 1.9 and 4.0 would be left.
 
 The 95% intervals cover the reference price 92.7% to 98.0% of the time in the base and hard tables, and every bias z-score is within ±2.3. The `±` in `results/asian/tables.md` is seed noise on this one machine, and other hardware can move the timings by more than that.
 
