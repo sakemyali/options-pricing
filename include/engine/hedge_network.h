@@ -1,6 +1,7 @@
 #ifndef ENGINE_HEDGE_NETWORK_H
 #define ENGINE_HEDGE_NETWORK_H
 
+#include "engine/hedge.h"
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -14,7 +15,7 @@ struct DenseLayer {
     std::vector<double> biases;
 };
 
-class HedgeNetwork {
+class HedgeNetwork : public Hedge {
 public:
     static constexpr int INPUTS = 3;
 
@@ -22,6 +23,7 @@ public:
     static HedgeNetwork load(const std::string& path);
 
     double evaluate(double time_fraction, double log_moneyness, double log_average_moneyness) const;
+    double ratio(const HedgeState& state) const override;
     std::size_t parameter_count() const;
 
 private:

@@ -1,4 +1,5 @@
 #include "engine/asian_pricer.h"
+#include "engine/geometric_delta.h"
 #include "engine/statistics_gatherer.h"
 #include <array>
 #include <stdexcept>
@@ -21,12 +22,25 @@ struct Pricer {
     const MarketData& market;
     AsianMethod method;
     double geometric_price;
-    const HedgeNetwork* hedge;
+    const Hedge* hedge;
     std::vector<double> normals;
 };
 
-bool uses_hedge(AsianMethod method) {
+bool uses_network(AsianMethod method) {
     return method == AsianMethod::neural_cv || method == AsianMethod::combined_cv;
+}
+
+bool uses_delta(AsianMethod method) {
+    return method == AsianMethod::delta_cv || method == AsianMethod::geometric_delta_cv;
+}
+
+bool uses_hedge(AsianMethod method) {
+    return uses_network(method) || uses_delta(method);
+}
+
+bool uses_geometric(AsianMethod method) {
+    return method == AsianMethod::geometric_cv || method == AsianMethod::combined_cv
+        || method == AsianMethod::geometric_delta_cv;
 }
 
 void draw_normals(RandomGen& rng, std::vector<double>& normals) {
@@ -51,7 +65,7 @@ Observation observe(Pricer& p, RandomGen& rng) {
     if (p.method == AsianMethod::geometric_payoff) {
         obs.target = path.geometric_payoff;
     }
-    if (p.method == AsianMethod::geometric_cv || p.method == AsianMethod::combined_cv) {
+    if (uses_geometric(p.method)) {
         obs.controls[obs.count++] = path.geometric_payoff - p.geometric_price;
     }
     if (uses_hedge(p.method)) {
@@ -138,10 +152,12 @@ PricingResult price_antithetic(Pricer& p, std::size_t paths, RandomGen& rng) {
 
 PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,
                                const AsianRun& run, RandomGen& rng) {
-    if (uses_hedge(run.method) && run.hedge == nullptr) {
-        throw std::invalid_argument("this Asian method needs a hedge network");
+    if (uses_network(run.method) && run.hedge == nullptr) {
+        throw std::invalid_argument("this Asian method needs a hedge");
     }
-    Pricer p{spec, market, run.method, geometric_asian_call(spec, market), run.hedge,
+    const GeometricDelta delta(spec, market);
+    const Hedge* hedge = uses_delta(run.method) ? &delta : run.hedge;
+    Pricer p{spec, market, run.method, geometric_asian_call(spec, market), hedge,
              std::vector<double>(spec.dates)};
     if (run.method == AsianMethod::antithetic) {
         return price_antithetic(p, run.paths, rng);
@@ -157,13 +173,16 @@ std::string_view asian_method_name(AsianMethod method) {
         case AsianMethod::geometric_cv:     return "geometric_cv";
         case AsianMethod::neural_cv:        return "neural_cv";
         case AsianMethod::combined_cv:      return "combined_cv";
+        case AsianMethod::delta_cv:         return "delta_cv";
+        case AsianMethod::geometric_delta_cv: return "geometric_delta_cv";
     }
     return "unknown";
 }
 
 std::optional<AsianMethod> parse_asian_method(std::string_view name) {
     for (AsianMethod m : {AsianMethod::plain, AsianMethod::antithetic, AsianMethod::geometric_payoff,
-                          AsianMethod::geometric_cv, AsianMethod::neural_cv, AsianMethod::combined_cv}) {
+                          AsianMethod::geometric_cv, AsianMethod::neural_cv, AsianMethod::combined_cv,
+                          AsianMethod::delta_cv, AsianMethod::geometric_delta_cv}) {
         if (asian_method_name(m) == name) {
             return m;
         }

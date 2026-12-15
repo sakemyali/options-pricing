@@ -93,8 +93,8 @@ TEST_CASE("asian subcommand prices with every method", "[cli][asian]") {
     char* argv[] = {prog, sub, paths_flag, paths};
     std::ostringstream oss;
     REQUIRE(engine::cli::run_asian(oss, 4, argv) == 0);
-    for (const char* name : {"plain", "antithetic", "geometric_cv", "neural_cv", "combined_cv",
-                             "Geometric closed form"}) {
+    for (const char* name : {"plain", "antithetic", "geometric_cv", "delta_cv", "geometric_delta_cv",
+                             "neural_cv", "combined_cv", "Geometric closed form"}) {
         REQUIRE_THAT(oss.str(), Catch::Matchers::ContainsSubstring(name));
     }
 }

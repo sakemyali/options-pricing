@@ -10,13 +10,14 @@
 
 namespace engine {
 
-enum class AsianMethod { plain, antithetic, geometric_payoff, geometric_cv, neural_cv, combined_cv };
+enum class AsianMethod { plain, antithetic, geometric_payoff, geometric_cv, neural_cv, combined_cv,
+                         delta_cv, geometric_delta_cv };
 
 struct AsianRun {
     AsianMethod method;
     std::size_t paths;
     std::size_t pilot_paths = 0;
-    const HedgeNetwork* hedge = nullptr;
+    const Hedge* hedge = nullptr;
 };
 
 PricingResult price_asian_call(const AsianSpec& spec, const MarketData& market,

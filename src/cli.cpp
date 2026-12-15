@@ -125,7 +125,7 @@ namespace {
     };
 
     TimedResult time_asian(const AsianSetup& a, engine::AsianMethod method,
-                           const engine::HedgeNetwork* hedge, std::uint64_t seed) {
+                           const engine::Hedge* hedge, std::uint64_t seed) {
         engine::MersenneTwisterGen rng(seed);
         const engine::AsianRun run{method, a.paths, a.pilot, hedge};
         const auto t0 = std::chrono::steady_clock::now();
@@ -147,7 +147,7 @@ namespace {
                          const TimedResult& r, const TimedResult& plain) {
         const double variance_ratio = std::pow(plain.result.standard_error / r.result.standard_error, 2);
         const double efficiency = variance_ratio * plain.seconds / r.seconds;
-        out << std::left  << std::setw(16) << engine::asian_method_name(method)
+        out << std::left  << std::setw(20) << engine::asian_method_name(method)
             << std::right << std::setw(12) << std::fixed << std::setprecision(6) << r.result.price
             << std::right << std::setw(12) << std::scientific << std::setprecision(3) << r.result.standard_error
             << std::right << std::setw(12) << std::fixed << std::setprecision(1) << r.seconds * 1000.0
@@ -322,17 +322,18 @@ int engine::cli::run_asian(std::ostream& out, int argc, char** argv) {
     out << std::left << std::setw(24) << "Pilot paths" << std::right << std::setw(20) << a.pilot             << "\n";
     out << std::left << std::setw(24) << "Geometric closed form"
         << std::right << std::setw(20) << engine::geometric_asian_call(a.spec, a.market) << "\n";
-    out << "------------------------------------------------------------------------------\n";
-    out << std::left  << std::setw(16) << "method"
+    out << "----------------------------------------------------------------------------------\n";
+    out << std::left  << std::setw(20) << "method"
         << std::right << std::setw(12) << "price"
         << std::right << std::setw(12) << "SE"
         << std::right << std::setw(12) << "ms"
         << std::right << std::setw(12) << "var ratio"
         << std::right << std::setw(12) << "efficiency" << "\n";
-    out << "------------------------------------------------------------------------------\n";
+    out << "----------------------------------------------------------------------------------\n";
     const TimedResult plain = time_asian(a, engine::AsianMethod::plain, nullptr, a.seed);
     print_asian_row(out, engine::AsianMethod::plain, plain, plain);
-    for (auto method : {engine::AsianMethod::antithetic, engine::AsianMethod::geometric_cv}) {
+    for (auto method : {engine::AsianMethod::antithetic, engine::AsianMethod::geometric_cv,
+                        engine::AsianMethod::delta_cv, engine::AsianMethod::geometric_delta_cv}) {
         print_asian_row(out, method, time_asian(a, method, nullptr, a.seed), plain);
     }
     if (hedge) {
@@ -343,7 +344,7 @@ int engine::cli::run_asian(std::ostream& out, int argc, char** argv) {
         print_asian_row(out, engine::AsianMethod::combined_cv,
                         time_asian(a, engine::AsianMethod::combined_cv, &*residual, a.seed), plain);
     }
-    out << "------------------------------------------------------------------------------\n";
+    out << "----------------------------------------------------------------------------------\n";
     out << "var ratio = (plain SE / SE)^2 at equal paths; efficiency also divides by time\n";
     return 0;
 }
@@ -404,7 +405,8 @@ void engine::cli::print_usage(std::ostream& out) {
         << "  --pilot N               (asian) pilot paths for CV coefficients (default paths/10)\n"
         << "  --hedge FILE            (asian) hedge network for neural_cv\n"
         << "  --residual-hedge FILE   (asian) hedge network for combined_cv\n"
-        << "  --method NAME           (asian-study) plain|antithetic|geometric_cv|neural_cv|combined_cv\n"
+        << "  --method NAME           (asian-study) plain|antithetic|geometric_cv|delta_cv|\n"
+        << "                          geometric_delta_cv|neural_cv|combined_cv\n"
         << "  --replications N        (asian-study) independent seeds seed, seed+1, ...\n"
         << "  asian defaults: S=100 K=100 r=0.05 sigma=0.20 T=1 paths=100000\n";
 }

@@ -88,6 +88,10 @@ double HedgeNetwork::evaluate(double time_fraction, double log_moneyness,
     return input_[0];
 }
 
+double HedgeNetwork::ratio(const HedgeState& state) const {
+    return evaluate(state.time_fraction, state.log_moneyness, state.log_average_moneyness);
+}
+
 std::size_t HedgeNetwork::parameter_count() const {
     std::size_t count = 0;
     for (const DenseLayer& layer : layers_) {

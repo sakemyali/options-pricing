@@ -1,5 +1,5 @@
 #include "engine/asian_option.h"
-#include "engine/hedge_network.h"
+#include "engine/hedge.h"
 #include "engine/normal_cdf.h"
 #include <algorithm>
 #include <cmath>
@@ -7,7 +7,7 @@
 namespace engine {
 
 AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
-                              const double* normals, const HedgeNetwork* hedge) {
+                              const double* normals, const Hedge* hedge) {
     const int n = spec.dates;
     const double dt = spec.expiry / n;
     const double drift = (market.rate - 0.5 * market.volatility * market.volatility) * dt;
@@ -25,9 +25,9 @@ AsianPath simulate_asian_path(const AsianSpec& spec, const MarketData& market,
         double ratio = 0.0;
         if (hedge != nullptr) {
             const double log_average = (k == 0) ? log_spot : std::log(sum / k);
-            ratio = hedge->evaluate(static_cast<double>(k) / n,
-                                    log_spot - log_strike,
-                                    log_average - log_strike);
+            const HedgeState state{k, static_cast<double>(k) / n, log_spot,
+                                   log_spot - log_strike, log_average - log_strike, log_sum};
+            ratio = hedge->ratio(state);
         }
         const double log_step = drift + diffusion * normals[k];
         const double growth = std::exp(log_step);
