@@ -1,0 +1,724 @@
+{
+ "architecture": {
+  "directions": 4,
+  "width": 64,
+  "depth": 2
+ },
+ "sampler": {
+  "sampler": "antithetic"
+ },
+ "controls": "multi_fit1d",
+ "shared_train_seconds": 16.506024904549122,
+ "shared_history": [
+  [
+   0,
+   1.0071443693133366
+  ],
+  [
+   500,
+   0.019992138225496447
+  ],
+  [
+   1000,
+   0.016308681651947744
+  ],
+  [
+   1500,
+   0.01218470692901304
+  ],
+  [
+   2000,
+   0.012011858671507003
+  ],
+  [
+   2500,
+   0.01020851578701138
+  ],
+  [
+   3000,
+   0.010245823450283431
+  ],
+  [
+   3500,
+   0.01000198981217434
+  ],
+  [
+   4000,
+   0.010058994159232702
+  ],
+  [
+   4500,
+   0.0094892800350489
+  ],
+  [
+   5000,
+   0.009164476251248674
+  ],
+  [
+   5500,
+   0.008972921778452634
+  ],
+  [
+   6000,
+   0.009174642004910178
+  ],
+  [
+   6500,
+   0.009592334115836288
+  ],
+  [
+   7000,
+   0.009167106257137472
+  ],
+  [
+   7500,
+   0.00915820709682046
+  ],
+  [
+   7999,
+   0.008813503689417633
+  ]
+ ],
+ "points": [
+  {
+   "point": {
+    "strike": 100.0,
+    "vol": 0.2,
+    "correlation": 0.75
+   },
+   "shared": {
+    "label": "antithetic/multi_fit1d/shared",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "shared"
+    },
+    "index": 2000,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.014128596521914005
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 98
+    },
+    "setup_seconds": 8.934497797861695,
+    "summary": {
+     "mean": 5.4815214581291265,
+     "variance": 9.935697577660587e-07,
+     "seconds": 0.01638215746730566,
+     "efficiency": 61437076.273760006,
+     "replications": 200
+    }
+   },
+   "shared_quadrature_change": 4.706972389634245e-06,
+   "own": {
+    "label": "antithetic/multi_fit1d/own",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "own"
+    },
+    "index": 2001,
+    "seeds": "final",
+    "tuning": {
+     "batch": 131072,
+     "block": 32,
+     "seconds": 0.014077538624405861
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 98
+    },
+    "setup_seconds": 16.67587034776807,
+    "summary": {
+     "mean": 5.4813727775703205,
+     "variance": 7.929995576218273e-07,
+     "seconds": 0.016794171780347825,
+     "efficiency": 75087641.58695406,
+     "replications": 200
+    }
+   },
+   "own_train_seconds": 7.773789189755917,
+   "own_history": [
+    [
+     0,
+     1.0026468484256248
+    ],
+    [
+     500,
+     0.02788873166809314
+    ],
+    [
+     1000,
+     0.023982568296716907
+    ],
+    [
+     1500,
+     0.0208669776423342
+    ],
+    [
+     2000,
+     0.0174319125307585
+    ],
+    [
+     2500,
+     0.01753650910425579
+    ],
+    [
+     3000,
+     0.01685505792409963
+    ],
+    [
+     3500,
+     0.016302642517999455
+    ],
+    [
+     3999,
+     0.016039469048642875
+    ]
+   ],
+   "own_quadrature_change": 1.3455841472165275e-06,
+   "classical": {
+    "label": "antithetic/multi_fit1d",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d"
+    },
+    "index": 2002,
+    "seeds": "final",
+    "tuning": {
+     "batch": 131072,
+     "block": 32,
+     "seconds": 0.01062593050301075
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 87
+    },
+    "setup_seconds": 0.016438051126897335,
+    "summary": {
+     "mean": 5.48137402160791,
+     "variance": 6.651596226799335e-07,
+     "seconds": 0.012926562377251684,
+     "efficiency": 116303042.347957,
+     "replications": 200
+    }
+   }
+  },
+  {
+   "point": {
+    "strike": 90.0,
+    "vol": 0.15,
+    "correlation": 0.5
+   },
+   "shared": {
+    "label": "antithetic/multi_fit1d/shared",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "shared"
+    },
+    "index": 2010,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.014190246351063251
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 98
+    },
+    "setup_seconds": 8.914944341406226,
+    "summary": {
+     "mean": 12.308980335884815,
+     "variance": 3.6366851642950875e-07,
+     "seconds": 0.01677288772072643,
+     "efficiency": 163940575.51591963,
+     "replications": 200
+    }
+   },
+   "shared_quadrature_change": 1.4988302581286916e-06,
+   "own": {
+    "label": "antithetic/multi_fit1d/own",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "own"
+    },
+    "index": 2011,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.01436406560242176
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 100
+    },
+    "setup_seconds": 16.700118156149983,
+    "summary": {
+     "mean": 12.308991982930065,
+     "variance": 3.0443500932629466e-07,
+     "seconds": 0.016877619745209814,
+     "efficiency": 194623020.4088167,
+     "replications": 200
+    }
+   },
+   "own_train_seconds": 7.814448113553226,
+   "own_history": [
+    [
+     0,
+     1.0102290337282087
+    ],
+    [
+     500,
+     0.04281811416609844
+    ],
+    [
+     1000,
+     0.04164618426472926
+    ],
+    [
+     1500,
+     0.036378471604369716
+    ],
+    [
+     2000,
+     0.03382205108232737
+    ],
+    [
+     2500,
+     0.03357624940546548
+    ],
+    [
+     3000,
+     0.031905256439442316
+    ],
+    [
+     3500,
+     0.03121449460751964
+    ],
+    [
+     3999,
+     0.03301498175072303
+    ]
+   ],
+   "own_quadrature_change": 6.198513702315722e-09,
+   "classical": {
+    "label": "antithetic/multi_fit1d",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d"
+    },
+    "index": 2012,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.011211663484573364
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 98
+    },
+    "setup_seconds": 0.012895424850285053,
+    "summary": {
+     "mean": 12.308952045994983,
+     "variance": 3.057017130104803e-07,
+     "seconds": 0.013180958135053515,
+     "efficiency": 248173352.2409947,
+     "replications": 200
+    }
+   }
+  },
+  {
+   "point": {
+    "strike": 110.0,
+    "vol": 0.3,
+    "correlation": 0.9
+   },
+   "shared": {
+    "label": "antithetic/multi_fit1d/shared",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "shared"
+    },
+    "index": 2020,
+    "seeds": "final",
+    "tuning": {
+     "batch": 131072,
+     "block": 32,
+     "seconds": 0.014354182407259941
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 96
+    },
+    "setup_seconds": 8.913894545286894,
+    "summary": {
+     "mean": 3.715117135634125,
+     "variance": 6.953769865419903e-07,
+     "seconds": 0.01712404687423259,
+     "efficiency": 83979498.80081224,
+     "replications": 200
+    }
+   },
+   "shared_quadrature_change": 6.52317718063955e-07,
+   "own": {
+    "label": "antithetic/multi_fit1d/own",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "own"
+    },
+    "index": 2021,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.014590604230761528
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 100
+    },
+    "setup_seconds": 16.7378952158615,
+    "summary": {
+     "mean": 3.71526120180283,
+     "variance": 7.121235409598624e-07,
+     "seconds": 0.01701508045196533,
+     "efficiency": 82529772.97488868,
+     "replications": 200
+    }
+   },
+   "own_train_seconds": 7.842313869856298,
+   "own_history": [
+    [
+     0,
+     1.0120812901552747
+    ],
+    [
+     500,
+     0.017957086003718956
+    ],
+    [
+     1000,
+     0.013657078621234796
+    ],
+    [
+     1500,
+     0.008782335363392412
+    ],
+    [
+     2000,
+     0.008025200057357062
+    ],
+    [
+     2500,
+     0.007867383987467058
+    ],
+    [
+     3000,
+     0.006932588668947695
+    ],
+    [
+     3500,
+     0.00746522609511462
+    ],
+    [
+     3999,
+     0.0069553963316315035
+    ]
+   ],
+   "own_quadrature_change": 2.690089982326782e-06,
+   "classical": {
+    "label": "antithetic/multi_fit1d",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d"
+    },
+    "index": 2022,
+    "seeds": "final",
+    "tuning": {
+     "batch": 131072,
+     "block": 32,
+     "seconds": 0.011109551414847374
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 98
+    },
+    "setup_seconds": 0.013186628930270672,
+    "summary": {
+     "mean": 3.7151795232615097,
+     "variance": 9.5719959697942e-07,
+     "seconds": 0.013214570730924606,
+     "efficiency": 79057746.90476729,
+     "replications": 200
+    }
+   }
+  },
+  {
+   "point": {
+    "strike": 92.0,
+    "vol": 0.28,
+    "correlation": 0.6
+   },
+   "shared": {
+    "label": "antithetic/multi_fit1d/shared",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "shared"
+    },
+    "index": 2030,
+    "seeds": "final",
+    "tuning": {
+     "batch": 131072,
+     "block": 32,
+     "seconds": 0.014246671460568905
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 100
+    },
+    "setup_seconds": 8.91889441665262,
+    "summary": {
+     "mean": 11.890764059560173,
+     "variance": 7.87401217487061e-07,
+     "seconds": 0.017211643606424333,
+     "efficiency": 73787292.21661007,
+     "replications": 200
+    }
+   },
+   "shared_quadrature_change": 4.721731793111417e-06,
+   "own": {
+    "label": "antithetic/multi_fit1d/own",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "own"
+    },
+    "index": 2031,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.014363504946231842
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 97
+    },
+    "setup_seconds": 16.713926691561937,
+    "summary": {
+     "mean": 11.89071004245775,
+     "variance": 8.423372114261034e-07,
+     "seconds": 0.017040053214877844,
+     "efficiency": 69669559.81862335,
+     "replications": 200
+    }
+   },
+   "own_train_seconds": 7.848890891298652,
+   "own_history": [
+    [
+     0,
+     1.000766793819192
+    ],
+    [
+     500,
+     0.01387225557762054
+    ],
+    [
+     1000,
+     0.010804428736732721
+    ],
+    [
+     1500,
+     0.010614179136842594
+    ],
+    [
+     2000,
+     0.00894727237546564
+    ],
+    [
+     2500,
+     0.00824512231604269
+    ],
+    [
+     3000,
+     0.008016634284058086
+    ],
+    [
+     3500,
+     0.007740935284440447
+    ],
+    [
+     3999,
+     0.0077073019638216455
+    ]
+   ],
+   "own_quadrature_change": 2.545588966285095e-07,
+   "classical": {
+    "label": "antithetic/multi_fit1d",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d"
+    },
+    "index": 2032,
+    "seeds": "final",
+    "tuning": {
+     "batch": 131072,
+     "block": 32,
+     "seconds": 0.011108320206403732
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 97
+    },
+    "setup_seconds": 0.013186068274080753,
+    "summary": {
+     "mean": 11.890708798185011,
+     "variance": 6.81718049627357e-07,
+     "seconds": 0.013244261420331895,
+     "efficiency": 110756051.03360404,
+     "replications": 200
+    }
+   }
+  },
+  {
+   "point": {
+    "strike": 108.0,
+    "vol": 0.17,
+    "correlation": 0.85
+   },
+   "shared": {
+    "label": "antithetic/multi_fit1d/shared",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "shared"
+    },
+    "index": 2040,
+    "seeds": "final",
+    "tuning": {
+     "batch": 131072,
+     "block": 32,
+     "seconds": 0.014001565985381603
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 98
+    },
+    "setup_seconds": 8.937180934473872,
+    "summary": {
+     "mean": 1.2265365920833682,
+     "variance": 7.849694344537152e-07,
+     "seconds": 0.017344274087809027,
+     "efficiency": 73449885.94369985,
+     "replications": 200
+    }
+   },
+   "shared_quadrature_change": 2.9918978332599266e-06,
+   "own": {
+    "label": "antithetic/multi_fit1d/own",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d",
+     "network": "own"
+    },
+    "index": 2041,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.014251748099923134
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 100
+    },
+    "setup_seconds": 16.780877633020282,
+    "summary": {
+     "mean": 1.226583923314606,
+     "variance": 6.822947611742141e-07,
+     "seconds": 0.017102699419483544,
+     "efficiency": 85696542.49600136,
+     "replications": 200
+    }
+   },
+   "own_train_seconds": 7.852337089367211,
+   "own_history": [
+    [
+     0,
+     1.0079858309377339
+    ],
+    [
+     500,
+     0.0692560455339535
+    ],
+    [
+     1000,
+     0.06200420991480439
+    ],
+    [
+     1500,
+     0.055357139712886645
+    ],
+    [
+     2000,
+     0.04429818261266076
+    ],
+    [
+     2500,
+     0.044312307766545794
+    ],
+    [
+     3000,
+     0.04097285594491765
+    ],
+    [
+     3500,
+     0.0413882438696198
+    ],
+    [
+     3999,
+     0.040008504017585586
+    ]
+   ],
+   "own_quadrature_change": 2.3227157397442966e-07,
+   "classical": {
+    "label": "antithetic/multi_fit1d",
+    "spec": {
+     "sampler": "antithetic",
+     "controls": "multi_fit1d"
+    },
+    "index": 2042,
+    "seeds": "final",
+    "tuning": {
+     "batch": 65536,
+     "block": 32,
+     "seconds": 0.011262008920311928
+    },
+    "gpu": {
+     "other_gpu_processes": [],
+     "utilization_before": 98
+    },
+    "setup_seconds": 0.013027172535657883,
+    "summary": {
+     "mean": 1.2265367346054168,
+     "variance": 1.1566299699392978e-06,
+     "seconds": 0.013365725693292916,
+     "efficiency": 64686404.90529426,
+     "replications": 200
+    }
+   }
+  }
+ ]
+}

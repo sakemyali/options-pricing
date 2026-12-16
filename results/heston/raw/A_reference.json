@@ -1,0 +1,10 @@
+{
+ "spec": {
+  "sampler": "antithetic",
+  "controls": "multi_fit1d"
+ },
+ "pricings": 1024,
+ "paths": 268435456,
+ "price": 5.679123753865628,
+ "se": 3.417136951229516e-06
+}
