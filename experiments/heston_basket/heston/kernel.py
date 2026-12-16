@@ -1,0 +1,139 @@
+import math
+
+import torch
+import triton
+import triton.language as tl
+
+
+@triton.jit
+def _paths(xa_ptr, xv_ptr, step_stride, path_stride, seed, antithetic,
+           out_ptr, w_ptr, y_ptr, v0_ptr, theta_ptr, rho_ptr, param_stride, decay_ptr,
+           paths, steps, steps_per_date, dt, kappa, volvol, spot_vol_corr, rate,
+           GENERATE: tl.constexpr, WRITE: tl.constexpr, DIRS: tl.constexpr, DPAD: tl.constexpr,
+           ASSETS: tl.constexpr, PADDED: tl.constexpr, BLOCK: tl.constexpr):
+    rows = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    cols = tl.arange(0, PADDED)
+    dirs = tl.arange(0, DPAD)
+    row_ok = rows < paths
+    col_ok = cols < ASSETS
+    ok = row_ok[:, None] & col_ok[None, :]
+    half = paths // 2
+    source = tl.where(antithetic & (rows >= half), rows - half, rows)
+    sign = tl.where(antithetic & (rows >= half), -1.0, 1.0)
+    v0 = tl.load(v0_ptr + rows * param_stride, mask=row_ok, other=0.04)
+    theta = tl.load(theta_ptr + rows * param_stride, mask=row_ok, other=0.04)
+    rho = tl.load(rho_ptr + rows * param_stride, mask=row_ok, other=0.5)
+    a = tl.sqrt(1.0 - rho)
+    c = tl.sqrt(1.0 + (ASSETS - 1) * rho)
+    side = tl.sqrt(1.0 - spot_vol_corr * spot_vol_corr)
+    v = tl.zeros((BLOCK, PADDED), tl.float32) + v0[:, None]
+    log_h = tl.zeros((BLOCK, PADDED), tl.float32)
+    log_b = tl.zeros((BLOCK, PADDED), tl.float32)
+    sum_h = tl.zeros((BLOCK, PADDED), tl.float32)
+    sum_b = tl.zeros((BLOCK, PADDED), tl.float32)
+    sum_g = tl.zeros((BLOCK, PADDED), tl.float32)
+    y = tl.zeros((BLOCK, DPAD), tl.float32)
+    for s in range(steps):
+        where = s * step_stride + rows[:, None] * path_stride + cols[None, :]
+        if GENERATE:
+            offset = (s * paths + source[:, None]) * (2 * ASSETS) + cols[None, :]
+            xa = tl.where(ok, sign[:, None] * tl.randn(seed, offset), 0.0)
+            xv = tl.where(ok, sign[:, None] * tl.randn(seed, offset + ASSETS), 0.0)
+            if WRITE:
+                tl.store(xa_ptr + where, xa, mask=ok)
+                tl.store(xv_ptr + where, xv, mask=ok)
+        else:
+            xa = tl.load(xa_ptr + where, mask=ok, other=0.0)
+            xv = tl.load(xv_ptr + where, mask=ok, other=0.0)
+        for d in tl.static_range(DIRS):
+            row = w_ptr + (d * steps + s) * (2 * ASSETS) + cols
+            wa = tl.load(row, mask=col_ok, other=0.0)
+            wv = tl.load(row + ASSETS, mask=col_ok, other=0.0)
+            part = tl.sum(xa * wa[None, :] + xv * wv[None, :], 1)
+            y += tl.where(dirs[None, :] == d, part[:, None], 0.0)
+        mean = tl.sum(xa, 1) / ASSETS
+        asset = tl.where(ok, a[:, None] * xa + (c - a)[:, None] * mean[:, None], 0.0)
+        w = spot_vol_corr * asset + side * xv
+        p = tl.maximum(v, 0.0)
+        root = tl.sqrt(p * dt)
+        log_h += (rate - 0.5 * p) * dt + root * asset
+        v += kappa * (theta[:, None] - p) * dt + volvol * root * w
+        var = theta + (v0 - theta) * tl.load(decay_ptr + s) / dt
+        log_b += ((rate - 0.5 * var) * dt)[:, None] + tl.sqrt(var * dt)[:, None] * asset
+        if s % steps_per_date == steps_per_date - 1:
+            sum_h += tl.exp(log_h)
+            sum_b += tl.exp(log_b)
+            sum_g += log_b
+    tl.store(out_ptr + rows, tl.sum(tl.where(ok, sum_h, 0.0), 1), mask=row_ok)
+    tl.store(out_ptr + paths + rows, tl.sum(tl.where(ok, sum_b, 0.0), 1), mask=row_ok)
+    tl.store(out_ptr + 2 * paths + rows, tl.sum(tl.where(ok, sum_g, 0.0), 1), mask=row_ok)
+    if DIRS > 0:
+        y_ok = row_ok[:, None] & (dirs[None, :] < DIRS)
+        tl.store(y_ptr + rows[:, None] * DIRS + dirs[None, :], y, mask=y_ok)
+
+
+def step_decay(case):
+    t = torch.arange(case.steps + 1, dtype=torch.float64) * case.dt
+    return (torch.exp(-case.kappa * t[:-1]) - torch.exp(-case.kappa * t[1:])) / case.kappa
+
+
+def as_param(value, device):
+    if torch.is_tensor(value):
+        return value.to(device, torch.float32).contiguous(), 1
+    return torch.full((1,), value, device=device, dtype=torch.float32), 0
+
+
+def launch(case, paths, device, asset=None, vol=None, seed=0, antithetic=False, write=False,
+           directions=None, params=None, block=64):
+    params = params or {}
+    generate = asset is None
+    if generate and write:
+        asset = torch.empty(case.steps, paths, case.assets, device=device)
+        vol = torch.empty_like(asset)
+    if asset is None:
+        asset = vol = torch.empty(1, device=device)
+        step_stride = path_stride = 0
+    else:
+        assert asset.stride() == vol.stride() and asset.stride(2) == 1
+        step_stride, path_stride = asset.stride(0), asset.stride(1)
+    out = torch.empty(3, paths, device=device, dtype=torch.float32)
+    dirs = 0 if directions is None else directions.shape[0]
+    if dirs:
+        w = directions.to(device, torch.float32).contiguous()
+        y = torch.empty(paths, dirs, device=device, dtype=torch.float32)
+    else:
+        w = y = torch.empty(1, device=device)
+    v0, stride = as_param(params.get("v0", case.v0), device)
+    theta, _ = as_param(params.get("theta", case.theta), device)
+    rho, _ = as_param(params.get("rho", case.correlation), device)
+    decay = step_decay(case).to(device, torch.float32)
+    grid = (triton.cdiv(paths, block),)
+    _paths[grid](asset, vol, step_stride, path_stride, seed, antithetic,
+                 out, w, y, v0, theta, rho, stride, decay,
+                 paths, case.steps, case.steps_per_date, case.dt, case.kappa, case.volvol,
+                 case.spot_vol_corr, case.rate,
+                 GENERATE=generate, WRITE=write, DIRS=dirs, DPAD=max(2, triton.next_power_of_2(max(dirs, 1))),
+                 ASSETS=case.assets, PADDED=triton.next_power_of_2(case.assets), BLOCK=block)
+    features = finish(case, out, params.get("strike", case.strike))
+    if dirs:
+        features["projection"] = y
+    if write:
+        features["asset"], features["vol"] = asset, vol
+    return features
+
+
+def finish(case, out, strike):
+    count = case.assets * case.dates
+    discount = math.exp(-case.rate * case.expiry)
+    arithmetic = case.spot * out[0] / count
+    return {
+        "payoff": discount * torch.relu(arithmetic - strike),
+        "arithmetic": discount * arithmetic,
+        "bs_arithmetic": discount * case.spot * out[1] / count,
+        "geo_log": math.log(case.spot) + out[2] / count,
+    }
+
+
+def features_from_normals(case, xi, **kwargs):
+    n = case.assets
+    return launch(case, xi.shape[1], xi.device, asset=xi[..., :n], vol=xi[..., n:], **kwargs)
