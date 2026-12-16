@@ -38,48 +38,56 @@ def _paths(xa_ptr, xv_ptr, step_stride, path_stride, seed, antithetic,
     mix = tl.zeros((BLOCK, PADDED), tl.float32)
     cond_m = tl.zeros((BLOCK, PADDED), tl.float32)
     cond_v = tl.zeros((BLOCK,), tl.float32)
-    for s in range(steps):
-        where = s * step_stride + rows[:, None] * path_stride + cols[None, :]
+    for pair in range(steps // 2):
         if GENERATE:
-            offset = (s * paths + source[:, None]) * (2 * ASSETS) + cols[None, :]
-            xa = tl.where(ok, sign[:, None] * tl.randn(seed, offset), 0.0)
-            xv = tl.where(ok, sign[:, None] * tl.randn(seed, offset + ASSETS), 0.0)
-            if WRITE:
-                tl.store(xa_ptr + where, xa, mask=ok)
-                tl.store(xv_ptr + where, xv, mask=ok)
-        else:
-            xa = tl.load(xa_ptr + where, mask=ok, other=0.0)
-            xv = tl.load(xv_ptr + where, mask=ok, other=0.0)
-        for d in tl.static_range(DIRS):
-            row = w_ptr + (d * steps + s) * (2 * ASSETS) + cols
-            wa = tl.load(row, mask=col_ok, other=0.0)
-            wv = tl.load(row + ASSETS, mask=col_ok, other=0.0)
-            part = tl.sum(xa * wa[None, :] + xv * wv[None, :], 1)
-            y += tl.where(dirs[None, :] == d, part[:, None], 0.0)
-        mean = tl.sum(xa, 1) / ASSETS
-        asset = tl.where(ok, a[:, None] * xa + (c - a)[:, None] * mean[:, None], 0.0)
-        w = spot_vol_corr * asset + side * xv
-        p = tl.maximum(v, 0.0)
-        root = tl.sqrt(p * dt)
-        log_h += (rate - 0.5 * p) * dt + root * asset
-        v += kappa * (theta[:, None] - p) * dt + volvol * root * w
-        var = theta + (v0 - theta) * tl.load(decay_ptr + s) / dt
-        log_b += ((rate - 0.5 * var) * dt)[:, None] + tl.sqrt(var * dt)[:, None] * asset
-        if EXTRA:
-            share = (dates - s // steps_per_date) * 1.0
-            step = (rate - 0.5 * p) * dt + root * asset
-            geo_h += share * step
-            mix += share * (root - tl.sqrt(var * dt)[:, None]) * asset
-            w_mean = tl.sum(tl.where(ok, w, 0.0), 1) / ASSETS
-            root_ok = tl.where(ok, root, 0.0)
-            root_sum = tl.sum(root_ok, 1)
-            cond_m += share * ((rate - 0.5 * p) * dt + root_ok * (alpha0 * w + (alpha1 - alpha0) * w_mean[:, None]))
-            spread = tl.where(ok, root - root_sum[:, None] / ASSETS, 0.0)
-            cond_v += share * share * (cond0 * tl.sum(spread * spread, 1) + cond1 * root_sum * root_sum / ASSETS)
-        if s % steps_per_date == steps_per_date - 1:
-            sum_h += tl.exp(log_h).to(tl.float64)
-            sum_b += tl.exp(log_b).to(tl.float64)
-            sum_g += log_b
+            offset = (pair * paths + source[:, None]) * ASSETS + cols[None, :]
+            n1, n2, n3, n4 = tl.randn4x(seed, offset)
+        for j in tl.static_range(2):
+            s = 2 * pair + j
+            where = s * step_stride + rows[:, None] * path_stride + cols[None, :]
+            if GENERATE:
+                if j == 0:
+                    xa = tl.where(ok, sign[:, None] * n1, 0.0)
+                    xv = tl.where(ok, sign[:, None] * n2, 0.0)
+                else:
+                    xa = tl.where(ok, sign[:, None] * n3, 0.0)
+                    xv = tl.where(ok, sign[:, None] * n4, 0.0)
+                if WRITE:
+                    tl.store(xa_ptr + where, xa, mask=ok)
+                    tl.store(xv_ptr + where, xv, mask=ok)
+            else:
+                xa = tl.load(xa_ptr + where, mask=ok, other=0.0)
+                xv = tl.load(xv_ptr + where, mask=ok, other=0.0)
+            for d in tl.static_range(DIRS):
+                row = w_ptr + (d * steps + s) * (2 * ASSETS) + cols
+                wa = tl.load(row, mask=col_ok, other=0.0)
+                wv = tl.load(row + ASSETS, mask=col_ok, other=0.0)
+                part = tl.sum(xa * wa[None, :] + xv * wv[None, :], 1)
+                y += tl.where(dirs[None, :] == d, part[:, None], 0.0)
+            mean = tl.sum(xa, 1) / ASSETS
+            asset = tl.where(ok, a[:, None] * xa + (c - a)[:, None] * mean[:, None], 0.0)
+            w = spot_vol_corr * asset + side * xv
+            p = tl.maximum(v, 0.0)
+            root = tl.sqrt(p * dt)
+            log_h += (rate - 0.5 * p) * dt + root * asset
+            v += kappa * (theta[:, None] - p) * dt + volvol * root * w
+            var = theta + (v0 - theta) * tl.load(decay_ptr + s) / dt
+            log_b += ((rate - 0.5 * var) * dt)[:, None] + tl.sqrt(var * dt)[:, None] * asset
+            if EXTRA:
+                share = (dates - s // steps_per_date) * 1.0
+                step = (rate - 0.5 * p) * dt + root * asset
+                geo_h += share * step
+                mix += share * (root - tl.sqrt(var * dt)[:, None]) * asset
+                w_mean = tl.sum(tl.where(ok, w, 0.0), 1) / ASSETS
+                root_ok = tl.where(ok, root, 0.0)
+                root_sum = tl.sum(root_ok, 1)
+                cond_m += share * ((rate - 0.5 * p) * dt + root_ok * (alpha0 * w + (alpha1 - alpha0) * w_mean[:, None]))
+                spread = tl.where(ok, root - root_sum[:, None] / ASSETS, 0.0)
+                cond_v += share * share * (cond0 * tl.sum(spread * spread, 1) + cond1 * root_sum * root_sum / ASSETS)
+            if s % steps_per_date == steps_per_date - 1:
+                sum_h += tl.exp(log_h).to(tl.float64)
+                sum_b += tl.exp(log_b).to(tl.float64)
+                sum_g += log_b
     tl.store(out_ptr + rows, tl.sum(tl.where(ok, sum_h, 0.0), 1), mask=row_ok)
     tl.store(out_ptr + paths + rows, tl.sum(tl.where(ok, sum_b, 0.0), 1), mask=row_ok)
     tl.store(out_ptr + 2 * paths + rows, tl.sum(tl.where(ok, sum_g, 0.0), 1), mask=row_ok)
@@ -115,6 +123,7 @@ def conditional_constants(case):
 
 def launch(case, paths, device, asset=None, vol=None, seed=0, antithetic=False, write=False,
            directions=None, params=None, block=64, extra=False):
+    assert case.steps % 2 == 0
     params = params or {}
     generate = asset is None
     if generate and write:

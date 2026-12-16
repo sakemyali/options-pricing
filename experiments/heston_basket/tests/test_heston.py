@@ -40,6 +40,31 @@ def test_kernel_matches_reference_simulation():
         assert torch.allclose(ref[key], out[key], rtol=1e-5, atol=1e-4)
 
 
+def lag_correlation(x, dim):
+    n = x.shape[dim]
+    return (x.narrow(dim, 1, n - 1) * x.narrow(dim, 0, n - 1)).mean().item()
+
+
+def test_kernel_normals_are_standard_independent_and_antithetic():
+    case = small_case()
+    paths = 1 << 16
+    half = paths // 2
+    out = launch(case, paths, DEVICE, seed=13, antithetic=True, write=True)
+    assert torch.equal(out["asset"][:, half:], -out["asset"][:, :half])
+    assert torch.equal(out["vol"][:, half:], -out["vol"][:, :half])
+    a, v = out["asset"][:, :half].double(), out["vol"][:, :half].double()
+    outputs = torch.stack([a[0::2], v[0::2], a[1::2], v[1::2]])
+    flat = outputs.reshape(4, -1)
+    se = 1 / math.sqrt(flat.shape[1])
+    assert flat.mean(1).abs().max().item() < 5 * se
+    assert (flat.var(1) - 1).abs().max().item() < 5 * math.sqrt(2) * se
+    assert ((flat ** 4).mean(1) - 3).abs().max().item() < 5 * math.sqrt(96) * se
+    assert (torch.corrcoef(flat) - torch.eye(4, device=DEVICE, dtype=flat.dtype)).abs().max().item() < 5 * se
+    for k in range(4):
+        for dim in range(3):
+            assert abs(lag_correlation(outputs[k], dim)) < 5 * se
+
+
 def test_seeds_far_apart_give_different_normals():
     case = small_case()
     a = launch(case, 1024, DEVICE, seed=5, write=True)["asset"]
