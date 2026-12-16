@@ -28,7 +28,7 @@ def check_kernel_matches(case):
     b = launch(case, 4096, DEVICE, seed=17, write=True, directions=dirs, extra=True)
     for key in ("payoff", "arithmetic", "bs_arithmetic", "geo_log", "projection"):
         print(key, "max abs diff vs author kernel", (a[key] - b[key]).abs().max().item())
-        assert torch.allclose(a[key], b[key], rtol=1e-4, atol=1e-3), key
+        assert torch.allclose(a[key].double(), b[key].double(), rtol=1e-4, atol=1e-3), key
     xi = torch.cat([b["asset"], b["vol"]], -1)
     ref = extras(case, xi)
     count = case.assets * case.dates
