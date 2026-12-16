@@ -1,0 +1,5 @@
+author kernel: antithetic kernel 0.004985 s
+four normals per call: antithetic kernel 0.003033 s
+network antithetic/multi_fit1d/residual_d2_w16x2 {"mean": 5.679132991516085, "variance": 7.2094780980083745e-09, "seconds": 0.0043105493066832425, "efficiency": 32178334060.443752, "replications": 1000, "bias_z": 2.125631846069131, "coverage": 0.95} {'batch': 262144, 'block': 32, 'seconds': 0.0037213973701000214}
+classical antithetic/multi_fit1d {"mean": 5.6791289137210095, "variance": 1.1262925202210497e-08, "seconds": 0.0034542206935584546, "efficiency": 25703881977.62983, "replications": 1000, "bias_z": 1.0773161933222521, "coverage": 0.942} {'batch': 262144, 'block': 32, 'seconds': 0.002952883020043373}
+A four normals per call: efficiency network / classical 1.252 [1.108, 1.419]
