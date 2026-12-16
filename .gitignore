@@ -2,3 +2,5 @@
 build/
 docs/
 imgui.ini
+.venv/
+results/asian/raw/
