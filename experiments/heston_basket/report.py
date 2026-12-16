@@ -71,10 +71,9 @@ def final_table(final):
         s = r["summary"]
         lines.append(f"| {side} | {r['label']} | {s['mean']:.5f} | {fmt(s['variance'])} | {fmt(s['seconds'])} | {fmt(s['efficiency'])} | {fmt(r['setup_seconds'], 3)} |")
     lo, hi = c["ratio_interval"]
-    lo_t, hi_t = c["ratio_with_training_interval"]
     lines += ["",
               f"- efficiency ratio network / classical: {c['ratio']:.4g}, 95% interval [{lo:.4g}, {hi:.4g}], network wins: {c['wins']}",
-              f"- with setup time at standard error 0.01: {c['ratio_with_training']:.4g}, 95% interval [{lo_t:.4g}, {hi_t:.4g}], network wins: {c['wins_with_training']}",
+              f"- with setup time at standard error 0.01: {c['ratio_with_training']:.4g}, network wins: {c['wins_with_training']}, no interval since setup time dominates and every resample gives this value to four digits",
               f"- seconds for one pricing at standard error 0.01: network {fmt(c['seconds_at_target']['network'])}, classical {fmt(c['seconds_at_target']['classical'])}",
               f"- pricings before the network's setup pays back: {c['payback_pricings'] if c['payback_pricings'] is not None else 'never'}"]
     return lines

@@ -162,7 +162,7 @@ Cost is (setup + pricing time) / plain pricing time, both at the 634311 paths pl
 | network | antithetic/multi_fit1d/residual_d2_w16x2 | 5.67913 | 7.244e-09 | 0.006494 | 2.126e+10 | 6.98 |
 
 - efficiency ratio network / classical: 1.412, 95% interval [1.25, 1.599], network wins: True
-- with setup time at standard error 0.01: 0.06837, 95% interval [0.06837, 0.06837], network wins: False
+- with setup time at standard error 0.01: 0.06837, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
 - seconds for one pricing at standard error 0.01: network 4.704e-07, classical 6.642e-07
 - pricings before the network's setup pays back: 33563578
 
@@ -174,7 +174,7 @@ Cost is (setup + pricing time) / plain pricing time, both at the 634311 paths pl
 | network | antithetic/multi_fit1d/residual_d2_w16x2 | 5.67913 | 7.352e-09 | 0.006361 | 2.138e+10 | 7.26 |
 
 - efficiency ratio network / classical: 1.318, 95% interval [1.163, 1.488], network wins: True
-- with setup time at standard error 0.01: 0.06474, 95% interval [0.06474, 0.06474], network wins: False
+- with setup time at standard error 0.01: 0.06474, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
 - seconds for one pricing at standard error 0.01: network 4.677e-07, classical 6.165e-07
 - pricings before the network's setup pays back: 45623324
 
@@ -327,7 +327,7 @@ Reference price 5.481385, standard error 2.58e-05 (268435456 paths of antithetic
 | network | antithetic/multi_fit1d/residual_d4_w64x2 | 5.48140 | 2.887e-07 | 0.0174 | 1.991e+08 | 18.2 |
 
 - efficiency ratio network / classical: 1.895, 95% interval [1.684, 2.128], network wins: True
-- with setup time at standard error 0.01: 0.02605, 95% interval [0.02605, 0.02605], network wins: False
+- with setup time at standard error 0.01: 0.02605, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
 - seconds for one pricing at standard error 0.01: network 5.023e-05, classical 9.521e-05
 - pricings before the network's setup pays back: 393336
 
@@ -339,7 +339,7 @@ Reference price 5.481385, standard error 2.58e-05 (268435456 paths of antithetic
 | network | antithetic/multi_fit1d/residual_d4_w64x2 | 5.48144 | 3.142e-07 | 0.01742 | 1.827e+08 | 18.2 |
 
 - efficiency ratio network / classical: 1.615, 95% interval [1.421, 1.832], network wins: True
-- with setup time at standard error 0.01: 0.02585, 95% interval [0.02585, 0.02585], network wins: False
+- with setup time at standard error 0.01: 0.02585, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
 - seconds for one pricing at standard error 0.01: network 5.474e-05, classical 8.838e-05
 - pricings before the network's setup pays back: 528281
 
