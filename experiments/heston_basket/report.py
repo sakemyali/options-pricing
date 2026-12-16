@@ -107,6 +107,37 @@ def size_figure(name, net_rows, top, plain, path):
     plt.close(fig)
 
 
+def reproduction_table(classical, net_rows, infos, target):
+    plain = plain_row(classical)
+    var_path = plain["summary"]["variance"] * plain["spec"].get("paths", 262144)
+    paths = var_path / target ** 2
+    plain_seconds = plain["summary"]["seconds"] * paths / 262144
+    lines = ["| method | variance ratio vs plain | cost | speed-up |", "| --- | --- | --- | --- |",
+             "| paper, method 2, Table 5 | 502.49 | 1.27 | 395.66 |"]
+    payoff = [r for r in net_rows if r["spec"]["sampler"] == "plain" and r["spec"]["network"].startswith("payoff")]
+    picks = [("ours, method 2, best payoff network", max(payoff, key=lambda r: r["summary"]["efficiency"])),
+             ("ours, best classical", best(classical)), ("ours, best network", best(net_rows))]
+    for title, r in picks:
+        ratio = plain["summary"]["variance"] / r["summary"]["variance"]
+        seconds = r["summary"]["seconds"] * paths / r["spec"].get("paths", 262144)
+        cost = (r["setup_seconds"] + seconds) / plain_seconds
+        lines.append(f"| {title}: {r['label']} | {fmt(ratio)} | {fmt(cost)} | {fmt(ratio / cost)} |")
+    lines += ["", f"Cost is (setup + pricing time) / plain pricing time, both at the {paths:.0f} paths plain Monte Carlo needs for a standard error of {target}."]
+    return lines
+
+
+def multi_table(multi):
+    lines = [f"Architecture {multi['architecture']}, sampler {multi['sampler']}, classical controls {multi['controls']}. "
+             f"Shared network trained once in {multi['shared_train_seconds']:.1f} s.", "",
+             "| strike | vol | correlation | shared / classical | own / classical | own train s |", "| --- | --- | --- | --- | --- | --- |"]
+    for p in multi["points"]:
+        c = p["classical"]["summary"]["efficiency"]
+        q = p["point"]
+        lines.append(f"| {q['strike']} | {q['vol']} | {q['correlation']} | {fmt(p['shared']['summary']['efficiency'] / c)} | "
+                     f"{fmt(p['own']['summary']['efficiency'] / c)} | {p['own_train_seconds']:.1f} |")
+    return lines
+
+
 def write_report(raw, results):
     lines = ["# Heston basket study: tables", "", "Written by `run.py report` from the files in `raw/`.", ""]
     for name in ("A", "B"):
@@ -126,8 +157,13 @@ def write_report(raw, results):
         if net_rows:
             lines += ["### Network methods, selection seeds", ""] + method_table(net_rows, plain, top, ref, True) + [""]
             size_figure(name, net_rows, top, plain, results / f"size_{name}.png")
+        if name == "A" and net_rows and infos:
+            lines += ["### Reproduction of the paper's Table 5, Asian column", ""] + reproduction_table(classical, net_rows, infos, 0.01) + [""]
         for kind in ("final", "rerun"):
             final = read(raw, f"{name}_{kind}.json")
             if final:
                 lines += [f"### {kind.capitalize()} comparison, {kind} seeds", ""] + final_table(final) + [""]
+    multi = read(raw, "multi.json")
+    if multi:
+        lines += ["## One network for many parameters, case B, final seeds", ""] + multi_table(multi) + [""]
     (results / "tables.md").write_text("\n".join(lines) + "\n")

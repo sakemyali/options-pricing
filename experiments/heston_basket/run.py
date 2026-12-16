@@ -147,40 +147,45 @@ def net_mean(net, extra=None):
     return value, abs(coarser - value), seconds
 
 
+def train_one(case, spec, target_name, controls, index):
+    torch.manual_seed(seed_block("training", index))
+    net = build_net(case, spec)
+    extra_seconds = 0.0
+    if target_name == "residual":
+        target, extra_seconds = residual_target(case, controls, seed_block("pilot", 5000 + index))
+    else:
+        target = payoff_target
+    training = GRID["training"]
+    seconds, history = train(net, case, target, training["steps"], training["batch"],
+                             seed_block("training", index), training["lr"])
+    mean, error, q_seconds = net_mean(net)
+    gen = torch.Generator(device=DEVICE)
+    gen.manual_seed(seed_block("brute_force", index))
+    brute, brute_se = brute_force_mean(net, 1 << 24, gen)
+    info = {
+        "name": network_name(spec, target_name), "spec": spec, "target": target_name,
+        "residual_of": controls if target_name == "residual" else None,
+        "parameters": count_parameters(net),
+        "head_parameters": sum(p.numel() for p in net.head.parameters()),
+        "train_seconds": seconds, "target_pilot_seconds": extra_seconds,
+        "quadrature_seconds": q_seconds, "mean": mean, "quadrature_change": error,
+        "brute_force_mean": brute, "brute_force_se": brute_se, "history": history,
+    }
+    return net, info
+
+
 def stage_train(name):
     case = case_named(name)
     controls = residual_controls(name)
     infos = []
     MODELS.mkdir(parents=True, exist_ok=True)
-    training = GRID["training"]
     for t_index, target_name in enumerate(GRID["targets"]):
         for n_index, spec in enumerate(GRID["networks"]):
             index = t_index * len(GRID["networks"]) + n_index
-            torch.manual_seed(seed_block("training", index))
-            net = build_net(case, spec)
-            extra_seconds = 0.0
-            if target_name == "residual":
-                target, extra_seconds = residual_target(case, controls, seed_block("pilot", 5000 + index))
-            else:
-                target = payoff_target
-            seconds, history = train(net, case, target, training["steps"], training["batch"],
-                                     seed_block("training", index), training["lr"])
-            mean, error, q_seconds = net_mean(net)
-            gen = torch.Generator(device=DEVICE)
-            gen.manual_seed(seed_block("brute_force", index))
-            brute, brute_se = brute_force_mean(net, 1 << 24, gen)
-            key = network_name(spec, target_name)
-            torch.save(net.state_dict(), MODELS / f"{name}_{key}.pt")
-            info = {
-                "name": key, "spec": spec, "target": target_name, "residual_of": controls if target_name == "residual" else None,
-                "parameters": count_parameters(net),
-                "head_parameters": sum(p.numel() for p in net.head.parameters()),
-                "train_seconds": seconds, "target_pilot_seconds": extra_seconds,
-                "quadrature_seconds": q_seconds, "mean": mean, "quadrature_change": error,
-                "brute_force_mean": brute, "brute_force_se": brute_se,
-                "history": history,
-            }
-            print(name, key, info["parameters"], f"{seconds:.1f}s", history[-1], f"mean {mean:.6f} change {error:.2e} brute {brute:.6f}+-{brute_se:.1e}", flush=True)
+            net, info = train_one(case, spec, target_name, controls, index)
+            torch.save(net.state_dict(), MODELS / f"{name}_{info['name']}.pt")
+            print(name, info["name"], info["parameters"], f"{info['train_seconds']:.1f}s", info["history"][-1],
+                  f"mean {info['mean']:.6f} change {info['quadrature_change']:.2e} brute {info['brute_force_mean']:.6f}+-{info['brute_force_se']:.1e}", flush=True)
             infos.append(info)
     save(f"{name}_networks.json", infos)
 
@@ -228,6 +233,11 @@ def rebuild(case, name, row, kind, count, index):
     spec = row["spec"]
     if spec.get("network"):
         info = find_info(name, spec["network"])
+        if kind == "rerun":
+            net, info = train_one(case, info["spec"], info["target"], info["residual_of"], 500 + index)
+            out = measure(case, spec, index, kind, count, net=net, net_mean=info["mean"], extra_setup=network_setup(info))
+            out["retrained"] = info
+            return out
         net = load_net(case, name, info)
         return measure(case, spec, index, kind, count, net=net, net_mean=info["mean"], extra_setup=network_setup(info))
     return measure(case, spec, index, kind, count)
