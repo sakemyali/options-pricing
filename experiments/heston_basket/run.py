@@ -380,7 +380,8 @@ def main():
             for stage in ("reference", "classical", "train", "network", "final"):
                 STAGES[stage](name)
         stage_multi()
-        stage_final("B", "rerun")
+        for name in cases:
+            stage_final(name, "rerun")
     elif args.stage == "multi":
         stage_multi()
     elif args.stage == "rerun":
