@@ -7,7 +7,7 @@ from heston.controls import control_set, evaluate, means
 from heston.kernel import launch
 from heston.measure import Method
 from heston.model import (Case, arithmetic_mean, basket_features, correlate, geometric_call)
-from heston.network import DirectionNet, brute_force_mean, default_nodes, quadrature_mean
+from heston.network import DirectionNet, brute_force_mean, default_panels, quadrature_mean
 from heston.samplers import FullSobol, LeadingSobol
 
 DEVICE = torch.device("cuda")
@@ -88,20 +88,20 @@ def random_net(case, directions, extra=0):
 def test_network_mean_matches_brute_force(directions):
     case = small_case()
     net = random_net(case, directions)
-    nodes = default_nodes(directions)
-    exact = quadrature_mean(net, nodes)
+    panels = default_panels(directions)
+    exact = quadrature_mean(net, panels)
     gen = torch.Generator(device=DEVICE)
     gen.manual_seed(7)
     brute, se = brute_force_mean(net, 1 << 25, gen)
     assert abs(exact - brute) < 4 * se
-    assert abs(quadrature_mean(net, nodes + nodes // 2) - exact) < 1e-2 * se
+    assert abs(quadrature_mean(net, 2 * panels // 3) - exact) < 1e-2 * se
 
 
 @pytest.mark.parametrize("directions", [1, 3])
 def test_untrained_network_control_has_zero_mean_on_simulated_paths(directions):
     case = small_case()
     net = random_net(case, directions)
-    mu = quadrature_mean(net, default_nodes(directions))
+    mu = quadrature_mean(net, default_panels(directions))
     f = many(case, 1 << 22, 51, directions=net.directions.detach())
     with torch.no_grad():
         h = net.output(f["projection"])

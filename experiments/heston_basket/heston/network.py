@@ -1,4 +1,3 @@
-import itertools
 import math
 import time
 
@@ -43,31 +42,43 @@ def gram_root(net):
     return vectors * values.clamp(min=0).sqrt()
 
 
-def hermite_grid(dims, nodes):
-    x, w = np.polynomial.hermite_e.hermegauss(nodes)
-    w = w / w.sum()
-    points = np.array(list(itertools.product(x, repeat=dims)))
-    weights = np.prod(np.array(list(itertools.product(w, repeat=dims))), axis=1)
-    return torch.tensor(points), torch.tensor(weights)
+def legendre_nodes(panels, order=4, limit=7.0):
+    x, w = np.polynomial.legendre.leggauss(order)
+    edges = np.linspace(-limit, limit, panels + 1)
+    h = edges[1] - edges[0]
+    nodes = (edges[:-1, None] + (x[None, :] + 1) * h / 2).ravel()
+    weights = np.tile(w * h / 2, panels) * np.exp(-0.5 * nodes ** 2) / math.sqrt(2 * math.pi)
+    return torch.tensor(nodes), torch.tensor(weights)
+
+
+def tensor_grid(dims, nodes, weights):
+    points = torch.cartesian_prod(*([nodes] * dims)).view(-1, dims)
+    weight = torch.cartesian_prod(*([weights] * dims)).view(-1, dims).prod(1)
+    return points, weight
 
 
 @torch.no_grad()
-def quadrature_mean(net, nodes, extra=None, chunk=1 << 18):
-    root = gram_root(net)
-    points, weights = hermite_grid(root.shape[0], nodes)
+def quadrature_mean(net, panels, extra=None, chunk=1 << 20):
     device = net.directions.device
-    y = (points @ root.cpu().T).float().to(device)
-    weights = weights.to(device)
+    root = gram_root(net).to(device)
+    dims = root.shape[0]
+    nodes, weights = (t.to(device) for t in legendre_nodes(panels))
+    if dims == 1:
+        blocks = [(nodes.view(-1, 1), weights)]
+    else:
+        rest, rest_w = tensor_grid(dims - 1, nodes, weights)
+        blocks = ((torch.cat([x.expand(rest.shape[0], 1), rest], 1), w * rest_w) for x, w in zip(nodes, weights))
     total = torch.zeros((), dtype=torch.float64, device=device)
-    for start in range(0, y.shape[0], chunk):
-        part = y[start:start + chunk]
-        e = None if extra is None else extra.to(device).float().expand(part.shape[0], -1)
-        total += (net.output(part, e).double() * weights[start:start + chunk]).sum()
+    for points, pw in blocks:
+        for start in range(0, points.shape[0], chunk):
+            y = (points[start:start + chunk] @ root.T).float()
+            e = None if extra is None else extra.to(device).float().expand(y.shape[0], -1)
+            total += (net.output(y, e).double() * pw[start:start + chunk]).sum()
     return total.item()
 
 
-def default_nodes(dims):
-    return {1: 100, 2: 80, 3: 40, 4: 24}[dims]
+def default_panels(dims):
+    return {1: 8192, 2: 1024, 3: 128, 4: 48}[dims]
 
 
 @torch.no_grad()
