@@ -1,5 +1,5 @@
-base mean 5.4814136 minus base 0.00e+00 se 0.0e+00
-extras mean 5.4814117 minus base -1.92e-06 se 9.3e-06
-basis mean 5.4814368 minus base 2.32e-05 se 1.3e-05
-basis+extras mean 5.4814335 minus base 1.98e-05 se 1.3e-05
-author_float32 mean 5.4814049 minus base -8.73e-06 se 5.3e-10
+base mean 5.4814102 minus base 0.00e+00 se 0.0e+00
+extras mean 5.4814189 minus base 8.75e-06 se 9.7e-06
+basis mean 5.4813941 minus base -1.61e-05 se 1.3e-05
+basis+extras mean 5.4814022 minus base -8.01e-06 se 1.3e-05
+author mean 5.4814102 minus base 0.00e+00 se 0.0e+00

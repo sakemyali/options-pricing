@@ -4,354 +4,354 @@ Written by `run.py report` from the files in `raw/`.
 
 ## Case A
 
-Reference price 5.679124, standard error 3.42e-06 (268435456 paths of antithetic with multi_fit1d).
+Reference price 5.679139, standard error 3.27e-06 (268435456 paths of antithetic with multi_fit1d).
 
 ### Classical methods, selection seeds
 
 | method | variance ratio vs plain | efficiency vs best classical | bias z | setup s | batch |
 | --- | --- | --- | --- | --- | --- |
-| antithetic/multi_fit1d | 1.955e+04 | 1 | 0.83 | 0.0067 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d | 6.246e+04 | 0.5278 | 1.06 | 0.0988 | 131072 |
-| rqmc_lead/lead64/m65536/multi_fit1d | 1.506e+04 | 0.4916 | 1.07 | 0.0319 | 65536 |
-| rqmc_lead/lead16/m262144/multi_fit1d | 4.880e+04 | 0.4361 | -0.44 | 0.0317 | 262144 |
-| rqmc_lead/lead256/m262144/multi_fit1d | 7.301e+04 | 0.4232 | 0.14 | 0.352 | 65536 |
-| rqmc_full/m262144/geo | 1.141e+05 | 0.4011 | 2.09 | 6.19 | 262144 |
-| rqmc_full/m262144/multi_fit1d | 1.150e+05 | 0.4003 | 2.46 | 6.16 | 262144 |
-| rqmc_lead/lead16/m65536/multi_fit1d | 1.059e+04 | 0.3689 | 2.59 | 0.0107 | 65536 |
-| rqmc_full/m262144/multi | 1.012e+05 | 0.3543 | 1.41 | 6.11 | 262144 |
-| plain/multi_fit1d | 6.889e+03 | 0.3533 | 1.68 | 0.00674 | 131072 |
-| rqmc_lead/lead256/m65536/multi_fit1d | 1.465e+04 | 0.331 | 1.87 | 0.107 | 32768 |
-| rqmc_full/m65536/geo | 1.978e+04 | 0.2763 | 2.49 | 1.5 | 32768 |
-| rqmc_full/m65536/multi_fit1d | 1.971e+04 | 0.2692 | 0.19 | 1.52 | 65536 |
-| rqmc_full/m262144/fit1d | 7.401e+04 | 0.258 | 3.33 | 6.18 | 262144 |
-| rqmc_lead/lead64/m65536/geo | 7.538e+03 | 0.2556 | 0.62 | 0.031 | 32768 |
-| rqmc_lead/lead256/m65536/geo | 1.075e+04 | 0.253 | -0.14 | 0.107 | 32768 |
-| rqmc_lead/lead64/m262144/geo | 2.857e+04 | 0.2475 | 1.69 | 0.0976 | 131072 |
-| rqmc_lead/lead256/m262144/geo | 4.066e+04 | 0.239 | 1.73 | 0.351 | 32768 |
-| rqmc_lead/lead64/m262144/multi | 2.777e+04 | 0.2383 | 0.79 | 0.0979 | 131072 |
-| rqmc_lead/lead256/m65536/fit1d | 1.012e+04 | 0.2308 | 0.67 | 0.107 | 32768 |
-| rqmc_lead/lead64/m65536/multi | 6.819e+03 | 0.2294 | -0.57 | 0.0312 | 32768 |
-| rqmc_lead/lead64/m65536/fit1d | 6.838e+03 | 0.224 | 0.49 | 0.0311 | 65536 |
-| rqmc_lead/lead256/m262144/none | 3.774e+04 | 0.2232 | 3.06 | 0.352 | 32768 |
-| rqmc_full/m65536/fit1d | 1.582e+04 | 0.2164 | 2.09 | 1.49 | 65536 |
-| rqmc_lead/lead256/m262144/fit1d | 3.614e+04 | 0.2101 | 2.58 | 0.356 | 131072 |
-| rqmc_lead/lead256/m262144/multi | 3.569e+04 | 0.2082 | 0.93 | 0.355 | 32768 |
-| rqmc_full/m65536/multi | 1.440e+04 | 0.2004 | 0.75 | 1.48 | 32768 |
-| rqmc_lead/lead64/m262144/fit1d | 2.323e+04 | 0.197 | 0.13 | 0.0986 | 131072 |
-| rqmc_lead/lead16/m65536/multi | 5.239e+03 | 0.1873 | 0.65 | 0.00968 | 65536 |
-| rqmc_lead/lead256/m65536/none | 7.647e+03 | 0.1805 | 1.61 | 0.104 | 32768 |
-| rqmc_lead/lead256/m65536/multi | 7.492e+03 | 0.1756 | 0.40 | 0.107 | 32768 |
-| rqmc_lead/lead16/m65536/fit1d | 4.577e+03 | 0.1601 | -1.23 | 0.0102 | 65536 |
-| rqmc_lead/lead16/m262144/geo | 1.683e+04 | 0.1548 | 0.49 | 0.0299 | 262144 |
-| rqmc_lead/lead16/m262144/multi | 1.512e+04 | 0.1374 | 0.55 | 0.0302 | 131072 |
-| rqmc_full/m262144/none | 3.888e+04 | 0.1366 | 1.37 | 6.18 | 262144 |
-| rqmc_lead/lead16/m262144/fit1d | 1.485e+04 | 0.1336 | -0.05 | 0.0312 | 262144 |
-| rqmc_lead/lead16/m65536/geo | 3.583e+03 | 0.1293 | 1.16 | 0.0106 | 65536 |
-| plain/fit1d | 1.612e+03 | 0.08513 | -0.57 | 0.00848 | 131072 |
-| plain/multi | 1.394e+03 | 0.07712 | 0.23 | 0.00633 | 131072 |
-| plain/geo | 1.317e+03 | 0.07431 | 0.85 | 0.0868 | 131072 |
-| antithetic/fit1d | 1.398e+03 | 0.07355 | 0.86 | 0.00658 | 131072 |
-| antithetic/multi | 1.315e+03 | 0.07256 | 1.17 | 0.00635 | 131072 |
-| rqmc_full/m65536/none | 5.093e+03 | 0.07131 | 1.23 | 1.54 | 32768 |
-| antithetic/geo | 891.4 | 0.05003 | 1.27 | 0.00627 | 131072 |
-| rqmc_lead/lead64/m262144/none | 1.150e+03 | 0.00999 | 0.36 | 0.0936 | 131072 |
-| rqmc_lead/lead64/m65536/none | 243 | 0.00828 | -0.60 | 0.026 | 32768 |
-| rqmc_lead/lead16/m262144/none | 321.5 | 0.002962 | -1.14 | 0.0241 | 262144 |
-| rqmc_lead/lead16/m65536/none | 81.37 | 0.002946 | -0.55 | 0.0108 | 65536 |
-| antithetic/none | 2.311 | 1.298e-04 | -1.12 | 1.093e-04 | 131072 |
-| plain/none | 1 | 5.680e-05 | 0.20 | 0.00188 | 262144 |
+| antithetic/multi_fit1d | 1.654e+04 | 1 | -1.30 | 0.00565 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d | 5.311e+04 | 0.3273 | 0.21 | 0.104 | 131072 |
+| rqmc_lead/lead64/m65536/multi_fit1d | 1.287e+04 | 0.3075 | 0.60 | 0.0336 | 65536 |
+| rqmc_lead/lead16/m262144/multi_fit1d | 4.183e+04 | 0.271 | 0.53 | 0.0323 | 131072 |
+| plain/multi_fit1d | 4.478e+03 | 0.2709 | -1.45 | 0.00556 | 131072 |
+| rqmc_lead/lead256/m262144/multi_fit1d | 6.188e+04 | 0.2566 | -0.13 | 0.373 | 32768 |
+| rqmc_full/m262144/geo | 9.683e+04 | 0.2496 | 0.11 | 6.19 | 32768 |
+| rqmc_full/m262144/multi_fit1d | 9.512e+04 | 0.2406 | 1.41 | 6.14 | 131072 |
+| rqmc_lead/lead16/m65536/multi_fit1d | 9.009e+03 | 0.2274 | 2.15 | 0.0101 | 65536 |
+| rqmc_full/m262144/multi | 8.586e+04 | 0.2203 | -0.75 | 6.18 | 32768 |
+| rqmc_lead/lead256/m65536/multi_fit1d | 1.232e+04 | 0.2086 | 1.39 | 0.11 | 32768 |
+| rqmc_full/m65536/geo | 1.678e+04 | 0.1725 | 1.40 | 1.66 | 32768 |
+| rqmc_full/m65536/multi_fit1d | 1.589e+04 | 0.1591 | -0.35 | 1.66 | 65536 |
+| rqmc_full/m262144/fit1d | 6.219e+04 | 0.1573 | 0.63 | 6.2 | 262144 |
+| rqmc_lead/lead64/m65536/geo | 6.395e+03 | 0.157 | -0.10 | 0.0318 | 32768 |
+| rqmc_lead/lead256/m65536/geo | 9.122e+03 | 0.1556 | -0.98 | 0.108 | 32768 |
+| rqmc_lead/lead64/m262144/geo | 2.426e+04 | 0.154 | 0.42 | 0.103 | 131072 |
+| rqmc_lead/lead64/m262144/multi | 2.381e+04 | 0.1496 | -0.63 | 0.102 | 131072 |
+| rqmc_lead/lead256/m262144/geo | 3.450e+04 | 0.1469 | 0.29 | 0.367 | 32768 |
+| rqmc_lead/lead256/m65536/fit1d | 8.554e+03 | 0.1455 | -0.58 | 0.109 | 32768 |
+| rqmc_lead/lead64/m65536/fit1d | 5.827e+03 | 0.14 | -0.56 | 0.033 | 65536 |
+| rqmc_lead/lead64/m65536/multi | 5.764e+03 | 0.1399 | -1.33 | 0.0322 | 32768 |
+| rqmc_lead/lead256/m262144/none | 3.202e+04 | 0.1367 | 0.90 | 0.37 | 32768 |
+| rqmc_full/m65536/fit1d | 1.328e+04 | 0.1334 | 0.54 | 1.64 | 65536 |
+| rqmc_lead/lead256/m262144/multi | 3.078e+04 | 0.1304 | -0.62 | 0.361 | 32768 |
+| rqmc_full/m65536/multi | 1.223e+04 | 0.1252 | -0.34 | 1.65 | 32768 |
+| rqmc_lead/lead64/m262144/fit1d | 1.977e+04 | 0.1222 | -1.68 | 0.104 | 131072 |
+| rqmc_lead/lead256/m262144/fit1d | 2.820e+04 | 0.1175 | 0.18 | 0.371 | 32768 |
+| rqmc_lead/lead16/m65536/multi | 4.476e+03 | 0.1163 | -0.01 | 0.00878 | 65536 |
+| rqmc_lead/lead256/m65536/none | 6.488e+03 | 0.1106 | 0.50 | 0.106 | 32768 |
+| rqmc_lead/lead256/m65536/multi | 6.436e+03 | 0.1094 | -0.39 | 0.107 | 32768 |
+| plain/multi | 1.493e+03 | 0.106 | 0.11 | 0.00491 | 262144 |
+| rqmc_lead/lead16/m262144/multi | 1.528e+04 | 0.1015 | -0.66 | 0.0317 | 262144 |
+| rqmc_lead/lead16/m65536/fit1d | 3.893e+03 | 0.0988 | -2.10 | 0.00979 | 65536 |
+| rqmc_lead/lead16/m262144/geo | 1.429e+04 | 0.09585 | -0.54 | 0.0311 | 262144 |
+| rqmc_full/m262144/none | 3.299e+04 | 0.08523 | -0.84 | 6.17 | 32768 |
+| plain/fit1d | 1.359e+03 | 0.08456 | 0.08 | 0.00544 | 262144 |
+| rqmc_lead/lead16/m262144/fit1d | 1.272e+04 | 0.08287 | -0.02 | 0.0322 | 131072 |
+| rqmc_lead/lead16/m65536/geo | 3.037e+03 | 0.0799 | 0.66 | 0.0102 | 65536 |
+| antithetic/geo | 1.050e+03 | 0.07704 | -0.52 | 0.00472 | 262144 |
+| antithetic/multi | 1.051e+03 | 0.0741 | 0.54 | 0.00488 | 262144 |
+| plain/geo | 944.5 | 0.06968 | -0.07 | 0.0114 | 262144 |
+| antithetic/fit1d | 1.105e+03 | 0.06872 | 1.60 | 0.00538 | 262144 |
+| rqmc_full/m65536/none | 4.321e+03 | 0.04451 | 0.32 | 1.66 | 32768 |
+| rqmc_lead/lead64/m262144/none | 975.7 | 0.006204 | -0.08 | 0.0992 | 131072 |
+| rqmc_lead/lead64/m65536/none | 206.2 | 0.005085 | -0.80 | 0.0284 | 32768 |
+| rqmc_lead/lead16/m262144/none | 272.7 | 0.001835 | -1.38 | 0.0252 | 262144 |
+| rqmc_lead/lead16/m65536/none | 69.04 | 0.001821 | -0.67 | 0.0105 | 65536 |
+| antithetic/none | 2.154 | 1.585e-04 | -1.08 | 1.078e-04 | 262144 |
+| plain/none | 1 | 7.505e-05 | 0.47 | 1.272e-04 | 262144 |
 
 ### Trained networks
 
 | network | target | parameters | train s | final loss / variance | quadrature change | quadrature - brute force | brute force se |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| payoff_d2_w4x1 | payoff | 4017 | 4.1 | 0.002852 | 2.697e-08 | -0.001164 | 0.001857 |
-| payoff_d2_w16x2 | payoff | 4337 | 3.9 | 6.240e-04 | 3.906e-08 | -5.520e-04 | 0.001859 |
-| payoff_d2_w64x2 | payoff | 8417 | 3.9 | 4.752e-04 | 8.774e-10 | -7.873e-04 | 0.001859 |
-| payoff_d2_w256x2 | payoff | 70817 | 4.2 | 4.487e-04 | 2.764e-10 | -9.445e-04 | 0.001859 |
-| payoff_d2_w1024x2 | payoff | 1057697 | 11.1 | 4.216e-04 | 1.312e-08 | 0.001902 | 0.001858 |
-| payoff_d2_w2048x3 | payoff | 8404897 | 68.3 | 4.104e-04 | 1.135e-09 | 0.002002 | 0.001858 |
-| payoff_d1_w64x2 | payoff | 6353 | 3.8 | 4.127e-04 | 1.233e-08 | -0.001059 | 0.001859 |
-| payoff_d3_w64x2 | payoff | 10481 | 3.9 | 4.752e-04 | 1.551e-09 | 0.003743 | 0.001858 |
-| payoff_d4_w64x2 | payoff | 12545 | 3.9 | 4.671e-04 | 8.252e-07 | 0.004263 | 0.001858 |
-| residual_d2_w4x1 | residual | 4017 | 6.0 | 0.5395 | 1.370e-10 | -2.278e-05 | 1.568e-05 |
-| residual_d2_w16x2 | residual | 4337 | 6.3 | 0.4157 | 4.550e-10 | -2.881e-06 | 1.959e-05 |
-| residual_d2_w64x2 | residual | 8417 | 6.4 | 0.3774 | 2.749e-10 | -1.110e-05 | 1.977e-05 |
-| residual_d2_w256x2 | residual | 70817 | 6.4 | 0.482 | 2.580e-09 | 3.733e-05 | 1.984e-05 |
-| residual_d2_w1024x2 | residual | 1057697 | 12.3 | 0.3253 | 5.067e-10 | 2.951e-05 | 1.992e-05 |
-| residual_d2_w2048x3 | residual | 8404897 | 69.7 | 0.2925 | 3.831e-10 | -1.685e-05 | 2.075e-05 |
-| residual_d1_w64x2 | residual | 6353 | 6.4 | 0.6338 | 1.277e-09 | 1.046e-05 | 1.508e-05 |
-| residual_d3_w64x2 | residual | 10481 | 6.6 | 0.2902 | 6.806e-09 | 1.137e-05 | 2.068e-05 |
-| residual_d4_w64x2 | residual | 12545 | 6.6 | 0.2906 | 1.276e-06 | -2.448e-05 | 2.082e-05 |
+| payoff_d2_w4x1 | payoff | 4017 | 4.0 | 0.002852 | 7.556e-09 | -0.001164 | 0.001857 |
+| payoff_d2_w16x2 | payoff | 4337 | 4.2 | 6.240e-04 | 1.057e-08 | -5.522e-04 | 0.001859 |
+| payoff_d2_w64x2 | payoff | 8417 | 4.3 | 4.752e-04 | 1.941e-10 | -7.872e-04 | 0.001859 |
+| payoff_d2_w256x2 | payoff | 70817 | 4.3 | 4.487e-04 | 2.755e-09 | -9.445e-04 | 0.001859 |
+| payoff_d2_w1024x2 | payoff | 1057697 | 11.4 | 4.216e-04 | 4.430e-08 | 0.001902 | 0.001858 |
+| payoff_d2_w2048x3 | payoff | 8404897 | 69.3 | 4.104e-04 | 2.214e-09 | 0.002001 | 0.001858 |
+| payoff_d1_w64x2 | payoff | 6353 | 4.2 | 4.127e-04 | 1.935e-08 | -0.001059 | 0.001859 |
+| payoff_d3_w64x2 | payoff | 10481 | 3.9 | 4.752e-04 | 7.790e-11 | 0.003743 | 0.001858 |
+| payoff_d4_w64x2 | payoff | 12545 | 3.9 | 4.671e-04 | 8.243e-07 | 0.004264 | 0.001858 |
+| residual_d2_w4x1 | residual | 4017 | 6.0 | 0.5378 | 7.432e-10 | -2.284e-05 | 1.575e-05 |
+| residual_d2_w16x2 | residual | 4337 | 6.4 | 0.411 | 5.940e-10 | -2.847e-06 | 1.960e-05 |
+| residual_d2_w64x2 | residual | 8417 | 6.4 | 0.3786 | 3.053e-10 | -1.154e-05 | 1.976e-05 |
+| residual_d2_w256x2 | residual | 70817 | 6.3 | 0.4837 | 2.378e-10 | 3.628e-05 | 1.983e-05 |
+| residual_d2_w1024x2 | residual | 1057697 | 12.4 | 0.3242 | 6.261e-10 | 3.021e-05 | 1.993e-05 |
+| residual_d2_w2048x3 | residual | 8404897 | 69.7 | 0.2936 | 1.124e-10 | -1.570e-05 | 2.075e-05 |
+| residual_d1_w64x2 | residual | 6353 | 6.3 | 0.6396 | 1.402e-10 | 1.044e-05 | 1.500e-05 |
+| residual_d3_w64x2 | residual | 10481 | 6.3 | 0.2904 | 6.925e-09 | 1.216e-05 | 2.069e-05 |
+| residual_d4_w64x2 | residual | 12545 | 6.6 | 0.2913 | 1.662e-06 | -2.397e-05 | 2.081e-05 |
 
 ### Network methods, selection seeds
 
 | method | parameters | variance ratio vs plain | efficiency vs best classical | bias z | setup s | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| antithetic/multi_fit1d/residual_d2_w16x2 | 4337 | 3.984e+04 | 1.67 | 1.36 | 6.93 | 131072 |
-| antithetic/multi_fit1d/residual_d2_w64x2 | 8417 | 4.150e+04 | 1.589 | -0.42 | 6.98 | 131072 |
-| antithetic/multi_fit1d/residual_d3_w64x2 | 10481 | 3.963e+04 | 1.447 | -1.39 | 7.41 | 131072 |
-| antithetic/multi_fit1d/residual_d4_w64x2 | 12545 | 4.061e+04 | 1.414 | -0.72 | 15.5 | 131072 |
-| antithetic/multi_fit1d/residual_d2_w4x1 | 4017 | 2.560e+04 | 1.094 | 0.77 | 6.54 | 131072 |
-| antithetic/multi_fit1d/residual_d2_w256x2 | 70817 | 3.918e+04 | 1.071 | 0.68 | 7.05 | 131072 |
-| antithetic/multi_fit1d/residual_d1_w64x2 | 6353 | 2.182e+04 | 0.9093 | -0.23 | 6.44 | 131072 |
-| plain/multi_fit1d/residual_d3_w64x2 | 10481 | 2.153e+04 | 0.7861 | -1.16 | 7.41 | 131072 |
-| plain/multi_fit1d/residual_d4_w64x2 | 12545 | 2.109e+04 | 0.7355 | 0.90 | 15.4 | 131072 |
-| plain/multi_fit1d/residual_d2_w64x2 | 8417 | 1.873e+04 | 0.7175 | 1.57 | 6.98 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w64x2 | 8417 | 8.677e+04 | 0.7007 | 1.26 | 7.07 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w256x2 | 70817 | 9.023e+04 | 0.6791 | 0.56 | 7.14 | 131072 |
-| plain/multi_fit1d/residual_d2_w16x2 | 4337 | 1.498e+04 | 0.629 | -0.41 | 6.93 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d4_w64x2 | 12545 | 7.693e+04 | 0.617 | 2.00 | 15.5 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d1_w64x2 | 6353 | 7.403e+04 | 0.6051 | 0.88 | 6.53 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d3_w64x2 | 10481 | 7.380e+04 | 0.5943 | 0.94 | 7.51 | 131072 |
-| plain/multi_fit1d/residual_d2_w4x1 | 4017 | 1.371e+04 | 0.5853 | -1.08 | 6.55 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w16x2 | 4337 | 6.610e+04 | 0.5476 | -0.10 | 7.02 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w4x1 | 4017 | 6.519e+04 | 0.5428 | 1.05 | 6.63 | 131072 |
-| plain/multi_fit1d/residual_d2_w256x2 | 70817 | 1.900e+04 | 0.5301 | 0.30 | 7.05 | 65536 |
-| plain/multi_fit1d/residual_d1_w64x2 | 6353 | 8.949e+03 | 0.373 | 0.90 | 6.44 | 131072 |
-| antithetic/multi_fit1d/residual_d2_w1024x2 | 1057697 | 4.675e+04 | 0.3329 | 0.00 | 13.9 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w1024x2 | 1057697 | 7.811e+04 | 0.3277 | 0.72 | 14 | 65536 |
-| rqmc_lead/lead64/m262144/none/payoff_d1_w64x2 | 6353 | 3.653e+04 | 0.3068 | 0.70 | 3.95 | 131072 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w256x2 | 70817 | 3.954e+04 | 0.2986 | 2.49 | 4.89 | 32768 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w64x2 | 8417 | 2.906e+04 | 0.2421 | 1.40 | 4.64 | 131072 |
-| rqmc_lead/lead64/m262144/none/payoff_d4_w64x2 | 12545 | 2.594e+04 | 0.2136 | 1.65 | 12.8 | 131072 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w1024x2 | 1057697 | 4.294e+04 | 0.1834 | 1.47 | 12.8 | 32768 |
-| rqmc_lead/lead64/m262144/none/payoff_d3_w64x2 | 10481 | 2.050e+04 | 0.1696 | 1.99 | 4.77 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w2048x3 | 8404897 | 1.504e+05 | 0.1693 | 1.89 | 81.5 | 32768 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w16x2 | 4337 | 1.977e+04 | 0.169 | 2.15 | 4.61 | 131072 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w4x1 | 4017 | 1.884e+04 | 0.1622 | 0.80 | 4.83 | 131072 |
-| plain/multi_fit1d/residual_d2_w1024x2 | 1057697 | 1.864e+04 | 0.1328 | 0.13 | 13.9 | 32768 |
-| plain/none/payoff_d1_w64x2 | 6353 | 2.582e+03 | 0.1164 | 2.19 | 4.7 | 131072 |
-| plain/none/payoff_d2_w64x2 | 8417 | 2.479e+03 | 0.1051 | 0.52 | 4.54 | 131072 |
-| antithetic/none/payoff_d1_w64x2 | 6353 | 2.195e+03 | 0.09882 | -0.14 | 3.85 | 131072 |
-| antithetic/none/payoff_d2_w16x2 | 4337 | 1.961e+03 | 0.09122 | 2.34 | 4.51 | 131072 |
-| antithetic/none/payoff_d2_w64x2 | 8417 | 2.101e+03 | 0.08905 | -1.20 | 4.54 | 131072 |
-| plain/none/payoff_d3_w64x2 | 10481 | 2.081e+03 | 0.08303 | 3.04 | 5.52 | 131072 |
-| antithetic/none/payoff_d3_w64x2 | 10481 | 2.066e+03 | 0.08233 | 0.78 | 4.68 | 131072 |
-| plain/none/payoff_d4_w64x2 | 12545 | 2.086e+03 | 0.07927 | 0.40 | 13.6 | 131072 |
-| plain/none/payoff_d2_w256x2 | 70817 | 2.511e+03 | 0.0773 | 0.38 | 4.78 | 32768 |
-| plain/none/payoff_d2_w16x2 | 4337 | 1.645e+03 | 0.07621 | 2.00 | 4.51 | 65536 |
-| antithetic/multi_fit1d/residual_d2_w2048x3 | 8404897 | 5.866e+04 | 0.07429 | -0.01 | 81.4 | 32768 |
-| antithetic/none/payoff_d4_w64x2 | 12545 | 1.808e+03 | 0.06864 | 0.67 | 12.8 | 131072 |
-| antithetic/none/payoff_d2_w256x2 | 70817 | 1.952e+03 | 0.06246 | 0.24 | 4.78 | 32768 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w2048x3 | 8404897 | 5.072e+04 | 0.05713 | 0.58 | 79.8 | 32768 |
-| plain/multi_fit1d/residual_d2_w2048x3 | 8404897 | 2.812e+04 | 0.03551 | 0.93 | 81.4 | 32768 |
-| antithetic/none/payoff_d2_w4x1 | 4017 | 535.9 | 0.0255 | 0.95 | 4.73 | 131072 |
-| plain/none/payoff_d2_w1024x2 | 1057697 | 2.668e+03 | 0.01953 | -0.17 | 12.7 | 32768 |
-| antithetic/none/payoff_d2_w1024x2 | 1057697 | 2.564e+03 | 0.01882 | -0.33 | 12.7 | 32768 |
-| plain/none/payoff_d2_w4x1 | 4017 | 376.5 | 0.01797 | -1.05 | 5.98 | 131072 |
-| plain/none/payoff_d2_w2048x3 | 8404897 | 3.051e+03 | 0.003909 | -0.04 | 79.7 | 32768 |
-| antithetic/none/payoff_d2_w2048x3 | 8404897 | 2.663e+03 | 0.0034 | 0.52 | 79.7 | 32768 |
+| antithetic/multi_fit1d/residual_d3_w64x2 | 10481 | 3.887e+04 | 1.387 | 0.00 | 7.15 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w16x2 | 4337 | 2.843e+04 | 1.302 | -0.09 | 7.02 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w64x2 | 8417 | 3.029e+04 | 1.156 | -0.75 | 6.98 | 131072 |
+| antithetic/multi_fit1d/residual_d4_w64x2 | 12545 | 3.203e+04 | 1.076 | -0.50 | 15.5 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w4x1 | 4017 | 2.167e+04 | 1.033 | -0.70 | 6.52 | 131072 |
+| antithetic/multi_fit1d/residual_d1_w64x2 | 6353 | 2.001e+04 | 0.889 | -0.52 | 6.29 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w256x2 | 70817 | 3.296e+04 | 0.786 | 0.67 | 6.97 | 131072 |
+| plain/multi_fit1d/residual_d2_w16x2 | 4337 | 1.288e+04 | 0.5913 | 0.81 | 7.02 | 131072 |
+| plain/multi_fit1d/residual_d4_w64x2 | 12545 | 1.732e+04 | 0.5811 | -0.79 | 15.5 | 131072 |
+| plain/multi_fit1d/residual_d3_w64x2 | 10481 | 1.600e+04 | 0.5711 | 0.53 | 7.15 | 131072 |
+| plain/multi_fit1d/residual_d2_w64x2 | 8417 | 1.447e+04 | 0.5519 | 0.88 | 6.98 | 131072 |
+| plain/multi_fit1d/residual_d1_w64x2 | 6353 | 1.056e+04 | 0.4691 | 0.65 | 6.3 | 131072 |
+| plain/multi_fit1d/residual_d2_w4x1 | 4017 | 9.793e+03 | 0.4667 | -1.74 | 6.52 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w64x2 | 8417 | 7.282e+04 | 0.4289 | 0.31 | 7.08 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w256x2 | 70817 | 7.645e+04 | 0.4158 | -0.45 | 7.07 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d4_w64x2 | 12545 | 6.592e+04 | 0.3853 | 1.13 | 15.6 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d1_w64x2 | 6353 | 6.243e+04 | 0.3735 | 0.03 | 6.39 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d3_w64x2 | 10481 | 6.268e+04 | 0.3679 | 0.04 | 7.25 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w4x1 | 4017 | 5.554e+04 | 0.3382 | 0.30 | 6.62 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w16x2 | 4337 | 5.558e+04 | 0.3365 | -0.93 | 7.12 | 131072 |
+| plain/multi_fit1d/residual_d2_w256x2 | 70817 | 1.192e+04 | 0.2926 | 0.59 | 6.97 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w1024x2 | 1057697 | 6.814e+04 | 0.2076 | -0.25 | 14.1 | 65536 |
+| antithetic/multi_fit1d/residual_d2_w1024x2 | 1057697 | 3.724e+04 | 0.2061 | -2.31 | 14 | 65536 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w256x2 | 70817 | 3.355e+04 | 0.1911 | 0.28 | 5.03 | 32768 |
+| rqmc_lead/lead64/m262144/none/payoff_d1_w64x2 | 6353 | 3.100e+04 | 0.191 | -1.46 | 4.32 | 131072 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w64x2 | 8417 | 2.466e+04 | 0.1499 | -0.58 | 4.99 | 131072 |
+| rqmc_lead/lead64/m262144/none/payoff_d4_w64x2 | 12545 | 2.201e+04 | 0.1332 | -0.23 | 12.9 | 131072 |
+| antithetic/none/payoff_d1_w64x2 | 6353 | 2.387e+03 | 0.1248 | -0.44 | 4.22 | 131072 |
+| plain/none/payoff_d1_w64x2 | 6353 | 2.351e+03 | 0.1231 | -0.68 | 5.24 | 131072 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w1024x2 | 1057697 | 3.643e+04 | 0.1134 | -0.82 | 13.1 | 32768 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w2048x3 | 8404897 | 1.287e+05 | 0.1056 | 0.81 | 81.4 | 32768 |
+| rqmc_lead/lead64/m262144/none/payoff_d3_w64x2 | 10481 | 1.739e+04 | 0.1055 | 0.28 | 4.84 | 131072 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w16x2 | 4337 | 1.677e+04 | 0.1046 | 0.46 | 4.96 | 131072 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w4x1 | 4017 | 1.599e+04 | 0.1005 | -0.86 | 4.64 | 131072 |
+| plain/none/payoff_d2_w64x2 | 8417 | 2.149e+03 | 0.09962 | 0.10 | 4.9 | 131072 |
+| plain/none/payoff_d3_w64x2 | 10481 | 2.112e+03 | 0.09062 | 1.69 | 5.96 | 131072 |
+| antithetic/none/payoff_d2_w64x2 | 8417 | 1.800e+03 | 0.08343 | -2.09 | 4.9 | 131072 |
+| plain/none/payoff_d2_w16x2 | 4337 | 1.500e+03 | 0.08127 | -0.99 | 4.87 | 262144 |
+| plain/multi_fit1d/residual_d2_w1024x2 | 1057697 | 1.448e+04 | 0.08003 | -0.38 | 14 | 32768 |
+| antithetic/none/payoff_d4_w64x2 | 12545 | 1.816e+03 | 0.07257 | 0.40 | 12.8 | 131072 |
+| antithetic/none/payoff_d3_w64x2 | 10481 | 1.649e+03 | 0.07036 | -1.50 | 4.74 | 131072 |
+| plain/none/payoff_d4_w64x2 | 12545 | 1.742e+03 | 0.06945 | 0.18 | 14.1 | 131072 |
+| antithetic/none/payoff_d2_w16x2 | 4337 | 1.237e+03 | 0.06663 | -0.14 | 4.87 | 262144 |
+| plain/none/payoff_d2_w256x2 | 70817 | 1.958e+03 | 0.06039 | 0.24 | 4.94 | 32768 |
+| antithetic/none/payoff_d2_w256x2 | 70817 | 1.944e+03 | 0.05203 | -0.31 | 4.94 | 262144 |
+| antithetic/multi_fit1d/residual_d2_w2048x3 | 8404897 | 5.345e+04 | 0.0497 | -0.70 | 81.4 | 32768 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w2048x3 | 8404897 | 4.304e+04 | 0.03537 | -1.86 | 81 | 32768 |
+| antithetic/none/payoff_d2_w4x1 | 4017 | 520 | 0.02928 | 0.83 | 4.54 | 262144 |
+| plain/multi_fit1d/residual_d2_w2048x3 | 8404897 | 2.119e+04 | 0.01966 | 1.09 | 81.3 | 32768 |
+| plain/none/payoff_d2_w4x1 | 4017 | 260.9 | 0.0147 | -0.01 | 5.72 | 262144 |
+| plain/none/payoff_d2_w1024x2 | 1057697 | 2.414e+03 | 0.01384 | -0.44 | 13 | 32768 |
+| antithetic/none/payoff_d2_w1024x2 | 1057697 | 1.881e+03 | 0.01071 | 0.33 | 13 | 65536 |
+| antithetic/none/payoff_d2_w2048x3 | 8404897 | 2.217e+03 | 0.002089 | 0.23 | 80.9 | 32768 |
+| plain/none/payoff_d2_w2048x3 | 8404897 | 2.017e+03 | 0.001907 | 1.76 | 80.9 | 32768 |
 
 ### Reproduction of the paper's Table 5, Asian column
 
 | method | variance ratio vs plain | cost | speed-up |
 | --- | --- | --- | --- |
 | paper, method 2, Table 5 | 502.49 | 1.27 | 395.66 |
-| ours, method 2, best payoff network: plain/none/payoff_d1_w64x2 | 2.582e+03 | 409.5 | 6.305 |
-| ours, best classical: antithetic/multi_fit1d | 1.955e+04 | 1.693 | 1.155e+04 |
-| ours, best network: antithetic/multi_fit1d/residual_d2_w16x2 | 3.984e+04 | 603 | 66.07 |
+| ours, method 2, best payoff network: plain/none/payoff_d1_w64x2 | 2.351e+03 | 973.9 | 2.414 |
+| ours, best classical: antithetic/multi_fit1d | 1.654e+04 | 2.289 | 7.227e+03 |
+| ours, best network: antithetic/multi_fit1d/residual_d3_w64x2 | 3.887e+04 | 1.328e+03 | 29.28 |
 
-Cost is (setup + pricing time) / plain pricing time, both at the 634311 paths plain Monte Carlo needs for a standard error of 0.01.
+Cost is (setup + pricing time) / plain pricing time, both at the 538194 paths plain Monte Carlo needs for a standard error of 0.01.
 
 ### Final comparison, final seeds
 
 | side | method | mean | variance of one pricing | seconds | efficiency | setup s |
 | --- | --- | --- | --- | --- | --- | --- |
-| classical | antithetic/multi_fit1d | 5.67913 | 1.186e-08 | 0.005599 | 1.506e+10 | 0.477 |
-| network | antithetic/multi_fit1d/residual_d2_w16x2 | 5.67913 | 7.244e-09 | 0.006494 | 2.126e+10 | 6.98 |
+| classical | antithetic/multi_fit1d | 5.67914 | 1.186e-08 | 0.003448 | 2.446e+10 | 0.00546 |
+| network | antithetic/multi_fit1d/residual_d3_w64x2 | 5.67914 | 5.954e-09 | 0.005537 | 3.033e+10 | 7.15 |
 
-- efficiency ratio network / classical: 1.412, 95% interval [1.25, 1.599], network wins: True
-- with setup time at standard error 0.01: 0.06837, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
-- seconds for one pricing at standard error 0.01: network 4.704e-07, classical 6.642e-07
-- pricings before the network's setup pays back: 33563578
+- efficiency ratio network / classical: 1.24, 95% interval [1.089, 1.411], network wins: True
+- with setup time at standard error 0.01: 0.0007642, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
+- seconds for one pricing at standard error 0.01: network 3.297e-07, classical 4.089e-07
+- pricings before the network's setup pays back: 90124852
 
 ### Rerun comparison, rerun seeds
 
 | side | method | mean | variance of one pricing | seconds | efficiency | setup s |
 | --- | --- | --- | --- | --- | --- | --- |
-| classical | antithetic/multi_fit1d | 5.67912 | 1.087e-08 | 0.005674 | 1.622e+10 | 0.47 |
-| network | antithetic/multi_fit1d/residual_d2_w16x2 | 5.67913 | 7.352e-09 | 0.006361 | 2.138e+10 | 7.26 |
+| classical | antithetic/multi_fit1d | 5.67915 | 1.135e-08 | 0.003432 | 2.569e+10 | 0.00608 |
+| network | antithetic/multi_fit1d/residual_d3_w64x2 | 5.67914 | 5.475e-09 | 0.005637 | 3.240e+10 | 7.54 |
 
-- efficiency ratio network / classical: 1.318, 95% interval [1.163, 1.488], network wins: True
-- with setup time at standard error 0.01: 0.06474, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
-- seconds for one pricing at standard error 0.01: network 4.677e-07, classical 6.165e-07
-- pricings before the network's setup pays back: 45623324
+- efficiency ratio network / classical: 1.262, 95% interval [1.114, 1.425], network wins: True
+- with setup time at standard error 0.01: 0.0008059, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
+- seconds for one pricing at standard error 0.01: network 3.086e-07, classical 3.893e-07
+- pricings before the network's setup pays back: 93304858
 
 ## Case B
 
-Reference price 5.481385, standard error 2.58e-05 (268435456 paths of antithetic with multi_fit1d).
+Reference price 5.481427, standard error 2.66e-05 (268435456 paths of antithetic with multi_fit1d).
 
 ### Classical methods, selection seeds
 
 | method | variance ratio vs plain | efficiency vs best classical | bias z | setup s | batch |
 | --- | --- | --- | --- | --- | --- |
-| antithetic/multi_fit1d | 135.7 | 1 | -0.02 | 0.0143 | 131072 |
-| antithetic/multi | 76.68 | 0.5791 | -0.95 | 0.0129 | 65536 |
-| plain/multi_fit1d | 64.76 | 0.482 | 1.13 | 0.0143 | 131072 |
-| plain/multi | 49.2 | 0.3768 | 1.73 | 0.0131 | 65536 |
-| rqmc_full/m262144/multi_fit1d | 740.2 | 0.3626 | -0.02 | 15.7 | 65536 |
-| rqmc_full/m65536/multi | 180 | 0.3526 | -0.81 | 3.98 | 65536 |
-| rqmc_full/m262144/multi | 690.2 | 0.3398 | 1.10 | 15.7 | 65536 |
-| rqmc_full/m65536/multi_fit1d | 144.8 | 0.2825 | 0.09 | 3.98 | 65536 |
-| rqmc_full/m262144/geo | 475.4 | 0.2344 | 0.29 | 15.8 | 65536 |
-| rqmc_full/m65536/none | 92.42 | 0.1811 | 2.22 | 4.01 | 65536 |
-| plain/fit1d | 23.26 | 0.1759 | -0.93 | 0.0154 | 131072 |
-| rqmc_full/m65536/geo | 89.02 | 0.1747 | 0.06 | 3.95 | 65536 |
-| rqmc_full/m262144/none | 283.7 | 0.14 | -0.56 | 15.7 | 65536 |
-| rqmc_lead/lead16/m262144/multi_fit1d | 103.8 | 0.1317 | -1.35 | 0.0466 | 262144 |
-| rqmc_full/m65536/fit1d | 66.39 | 0.1296 | -1.40 | 4 | 65536 |
-| rqmc_lead/lead64/m262144/multi_fit1d | 101.3 | 0.1238 | 0.83 | 0.114 | 262144 |
-| rqmc_lead/lead16/m262144/multi | 94.1 | 0.1201 | 2.15 | 0.0458 | 262144 |
-| antithetic/fit1d | 15.06 | 0.1124 | -0.82 | 0.0133 | 131072 |
-| rqmc_lead/lead64/m262144/multi | 87.92 | 0.1081 | 1.61 | 0.114 | 262144 |
-| rqmc_lead/lead16/m65536/multi_fit1d | 22.26 | 0.09625 | -0.09 | 0.027 | 65536 |
-| rqmc_full/m262144/fit1d | 187.1 | 0.09175 | 0.89 | 15.6 | 65536 |
-| rqmc_lead/lead16/m65536/multi | 20.18 | 0.08804 | 0.37 | 0.026 | 65536 |
-| rqmc_lead/lead256/m262144/multi | 97.15 | 0.08472 | -2.00 | 0.379 | 262144 |
-| rqmc_lead/lead64/m65536/multi | 19.47 | 0.08097 | -1.64 | 0.0464 | 65536 |
-| rqmc_lead/lead256/m65536/multi_fit1d | 24.79 | 0.07867 | 0.04 | 0.122 | 32768 |
-| antithetic/geo | 9.883 | 0.07551 | 0.62 | 0.013 | 65536 |
-| rqmc_lead/lead256/m262144/multi_fit1d | 86.74 | 0.07544 | 1.40 | 0.38 | 262144 |
-| rqmc_lead/lead64/m65536/multi_fit1d | 17.64 | 0.07237 | -0.94 | 0.0475 | 32768 |
-| plain/geo | 8.475 | 0.06555 | 1.19 | 0.092 | 65536 |
-| rqmc_lead/lead256/m65536/multi | 18.26 | 0.05823 | 0.57 | 0.12 | 32768 |
-| rqmc_lead/lead16/m262144/fit1d | 39.9 | 0.05074 | 1.96 | 0.0466 | 262144 |
-| rqmc_lead/lead64/m262144/geo | 36.11 | 0.04459 | 0.35 | 0.114 | 262144 |
-| rqmc_lead/lead64/m262144/none | 33.46 | 0.04134 | 0.98 | 0.103 | 262144 |
-| rqmc_lead/lead64/m262144/fit1d | 33.15 | 0.04058 | 1.59 | 0.115 | 262144 |
-| rqmc_lead/lead16/m262144/geo | 30.63 | 0.03925 | -0.41 | 0.0455 | 262144 |
-| rqmc_lead/lead64/m65536/fit1d | 8.648 | 0.03576 | 1.44 | 0.0469 | 65536 |
-| rqmc_lead/lead16/m65536/fit1d | 8.206 | 0.03553 | 0.60 | 0.0263 | 65536 |
-| rqmc_lead/lead16/m262144/none | 27.68 | 0.03549 | 1.03 | 0.0363 | 262144 |
-| rqmc_lead/lead16/m65536/geo | 7.913 | 0.03466 | -0.20 | 0.0262 | 65536 |
-| rqmc_lead/lead64/m65536/geo | 8.308 | 0.03466 | 0.73 | 0.0459 | 32768 |
-| rqmc_lead/lead256/m262144/none | 37.3 | 0.03257 | 1.77 | 0.368 | 262144 |
-| rqmc_lead/lead16/m65536/none | 7.217 | 0.03165 | -0.44 | 0.0189 | 65536 |
-| rqmc_lead/lead64/m65536/none | 6.725 | 0.0281 | -1.38 | 0.0366 | 32768 |
-| rqmc_lead/lead256/m65536/fit1d | 8.572 | 0.02771 | 1.66 | 0.121 | 32768 |
-| rqmc_lead/lead256/m262144/geo | 31.29 | 0.0273 | 0.83 | 0.377 | 262144 |
-| rqmc_lead/lead256/m65536/geo | 8.409 | 0.02716 | -2.36 | 0.12 | 32768 |
-| rqmc_lead/lead256/m65536/none | 8.203 | 0.02652 | -0.16 | 0.113 | 32768 |
-| antithetic/none | 3.372 | 0.02592 | -0.00 | 1.887e-04 | 65536 |
-| rqmc_lead/lead256/m262144/fit1d | 29.46 | 0.02567 | 0.51 | 0.377 | 262144 |
-| plain/none | 1 | 0.007797 | -0.61 | 0.00182 | 65536 |
+| antithetic/multi_fit1d | 218.3 | 1 | 0.70 | 0.0119 | 131072 |
+| antithetic/multi | 98.16 | 0.4672 | 0.11 | 0.011 | 262144 |
+| plain/multi_fit1d | 99.59 | 0.4554 | 1.59 | 0.0118 | 131072 |
+| plain/multi | 67.2 | 0.3198 | -0.96 | 0.0111 | 262144 |
+| rqmc_full/m262144/multi_fit1d | 872.7 | 0.156 | -0.83 | 15.6 | 65536 |
+| rqmc_full/m65536/multi | 211.9 | 0.1522 | -1.26 | 4.15 | 65536 |
+| rqmc_full/m262144/multi | 813 | 0.146 | 0.36 | 15.7 | 65536 |
+| plain/fit1d | 28.43 | 0.1313 | 0.04 | 0.0119 | 131072 |
+| rqmc_full/m65536/multi_fit1d | 170.7 | 0.1221 | -0.38 | 4.14 | 65536 |
+| antithetic/fit1d | 23.34 | 0.1081 | 0.14 | 0.012 | 131072 |
+| rqmc_full/m262144/geo | 559.4 | 0.1007 | -0.54 | 15.7 | 65536 |
+| rqmc_full/m65536/none | 108.7 | 0.07822 | 1.73 | 4.14 | 65536 |
+| rqmc_full/m65536/geo | 104.7 | 0.07537 | -0.37 | 4.15 | 65536 |
+| rqmc_full/m262144/none | 333.8 | 0.06009 | -1.32 | 15.8 | 65536 |
+| rqmc_lead/lead16/m262144/multi_fit1d | 121.9 | 0.05619 | -1.76 | 0.0271 | 262144 |
+| rqmc_full/m65536/fit1d | 78.03 | 0.05581 | -1.80 | 4.16 | 65536 |
+| antithetic/geo | 11.41 | 0.05539 | 1.83 | 0.0111 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d | 119.2 | 0.05293 | 0.41 | 0.117 | 262144 |
+| rqmc_lead/lead16/m262144/multi | 110.8 | 0.05165 | 1.80 | 0.0259 | 262144 |
+| plain/geo | 10.23 | 0.04972 | 0.69 | 0.0108 | 131072 |
+| rqmc_lead/lead64/m262144/multi | 103.5 | 0.04646 | 1.28 | 0.114 | 262144 |
+| rqmc_lead/lead16/m65536/multi_fit1d | 26.12 | 0.04112 | -0.28 | 0.02 | 65536 |
+| rqmc_full/m262144/fit1d | 220.4 | 0.03943 | 0.23 | 15.7 | 65536 |
+| rqmc_lead/lead64/m65536/multi_fit1d | 25.65 | 0.03873 | -0.48 | 0.0301 | 65536 |
+| rqmc_lead/lead16/m65536/multi | 23.74 | 0.03778 | 0.21 | 0.0189 | 65536 |
+| rqmc_lead/lead256/m262144/multi | 114.3 | 0.03672 | -2.34 | 0.379 | 262144 |
+| rqmc_lead/lead64/m65536/multi | 24.04 | 0.03639 | -1.20 | 0.029 | 32768 |
+| rqmc_lead/lead256/m65536/multi_fit1d | 29.16 | 0.03382 | -0.18 | 0.118 | 32768 |
+| rqmc_lead/lead256/m262144/multi_fit1d | 102.1 | 0.03244 | 1.01 | 0.382 | 262144 |
+| rqmc_lead/lead256/m65536/multi | 21.49 | 0.02537 | 0.42 | 0.118 | 32768 |
+| rqmc_lead/lead16/m262144/fit1d | 46.93 | 0.0217 | 1.63 | 0.0268 | 262144 |
+| antithetic/none | 4.201 | 0.02047 | -1.76 | 1.373e-04 | 262144 |
+| rqmc_lead/lead64/m262144/geo | 42.48 | 0.01917 | 0.07 | 0.115 | 262144 |
+| rqmc_lead/lead64/m262144/none | 39.36 | 0.01776 | 0.68 | 0.0937 | 262144 |
+| rqmc_lead/lead64/m65536/geo | 11.57 | 0.0177 | 1.52 | 0.0287 | 65536 |
+| rqmc_lead/lead64/m262144/fit1d | 39 | 0.01737 | 1.29 | 0.116 | 262144 |
+| rqmc_lead/lead16/m262144/geo | 36.04 | 0.01687 | -0.67 | 0.0259 | 262144 |
+| rqmc_lead/lead64/m65536/fit1d | 10.17 | 0.0154 | 1.29 | 0.0297 | 65536 |
+| rqmc_lead/lead16/m262144/none | 32.56 | 0.01525 | 0.76 | 0.0244 | 262144 |
+| rqmc_lead/lead16/m65536/fit1d | 9.654 | 0.01522 | 0.45 | 0.0196 | 65536 |
+| rqmc_lead/lead16/m65536/geo | 9.309 | 0.01485 | -0.33 | 0.0189 | 65536 |
+| rqmc_lead/lead256/m262144/none | 43.88 | 0.01413 | 1.45 | 0.374 | 262144 |
+| rqmc_lead/lead16/m65536/none | 8.492 | 0.01358 | -0.58 | 0.013 | 65536 |
+| rqmc_lead/lead64/m65536/none | 7.913 | 0.01204 | -1.52 | 0.0225 | 32768 |
+| rqmc_lead/lead256/m262144/geo | 36.81 | 0.01185 | 0.57 | 0.379 | 262144 |
+| rqmc_lead/lead256/m65536/fit1d | 10.1 | 0.01177 | 1.50 | 0.119 | 32768 |
+| rqmc_lead/lead256/m65536/geo | 9.894 | 0.01168 | -2.50 | 0.117 | 32768 |
+| rqmc_lead/lead256/m65536/none | 9.652 | 0.01139 | -0.31 | 0.114 | 32768 |
+| rqmc_lead/lead256/m262144/fit1d | 34.66 | 0.01108 | 0.23 | 0.38 | 262144 |
+| plain/none | 1 | 0.004873 | 0.48 | 1.536e-04 | 131072 |
 
 ### Trained networks
 
 | network | target | parameters | train s | final loss / variance | quadrature change | quadrature - brute force | brute force se |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| payoff_d2_w4x1 | payoff | 10017 | 8.1 | 0.02464 | 4.509e-10 | 5.310e-04 | 0.001432 |
-| payoff_d2_w16x2 | payoff | 10337 | 7.7 | 0.02302 | 2.379e-08 | 4.219e-04 | 0.001435 |
-| payoff_d2_w64x2 | payoff | 14417 | 7.9 | 0.02266 | 5.158e-10 | -3.009e-04 | 0.001436 |
-| payoff_d2_w256x2 | payoff | 76817 | 9.2 | 0.02254 | 2.413e-09 | 0.002066 | 0.001435 |
-| payoff_d2_w1024x2 | payoff | 1063697 | 16.4 | 0.02205 | 3.990e-08 | 9.291e-04 | 0.001436 |
-| payoff_d2_w2048x3 | payoff | 8410897 | 75.1 | 0.02436 | 6.708e-09 | 0.002409 | 0.001434 |
-| payoff_d1_w64x2 | payoff | 9353 | 7.6 | 0.03076 | 2.587e-08 | 2.247e-04 | 0.00143 |
-| payoff_d3_w64x2 | payoff | 19481 | 7.9 | 0.01606 | 1.056e-09 | -0.002017 | 0.00144 |
-| payoff_d4_w64x2 | payoff | 24545 | 7.9 | 0.0144 | 2.903e-07 | 0.003262 | 0.001441 |
-| residual_d2_w4x1 | residual | 10017 | 9.1 | 0.7159 | 2.396e-09 | -5.022e-05 | 8.319e-05 |
-| residual_d2_w16x2 | residual | 10337 | 9.2 | 0.6099 | 2.459e-10 | -8.246e-05 | 1.018e-04 |
-| residual_d2_w64x2 | residual | 14417 | 9.4 | 0.5985 | 3.020e-10 | -1.652e-05 | 1.021e-04 |
-| residual_d2_w256x2 | residual | 76817 | 10.9 | 0.5894 | 3.413e-10 | -1.794e-04 | 1.022e-04 |
-| residual_d2_w1024x2 | residual | 1063697 | 17.5 | 0.5856 | 4.581e-10 | -1.262e-04 | 1.024e-04 |
-| residual_d2_w2048x3 | residual | 8410897 | 75.2 | 0.5905 | 2.269e-11 | -1.322e-05 | 1.023e-04 |
-| residual_d1_w64x2 | residual | 9353 | 9.0 | 0.8147 | 2.304e-09 | 8.927e-05 | 7.120e-05 |
-| residual_d3_w64x2 | residual | 19481 | 9.3 | 0.4131 | 1.120e-10 | -1.157e-04 | 1.224e-04 |
-| residual_d4_w64x2 | residual | 24545 | 9.2 | 0.3588 | 4.928e-07 | -1.052e-04 | 1.284e-04 |
+| payoff_d2_w4x1 | payoff | 10017 | 7.3 | 0.02464 | 1.000e-09 | 5.311e-04 | 0.001432 |
+| payoff_d2_w16x2 | payoff | 10337 | 7.5 | 0.02302 | 8.737e-09 | 4.220e-04 | 0.001435 |
+| payoff_d2_w64x2 | payoff | 14417 | 7.6 | 0.02266 | 4.835e-10 | -3.011e-04 | 0.001436 |
+| payoff_d2_w256x2 | payoff | 76817 | 8.9 | 0.02254 | 2.096e-08 | 0.002066 | 0.001435 |
+| payoff_d2_w1024x2 | payoff | 1063697 | 16.2 | 0.02205 | 3.703e-08 | 9.291e-04 | 0.001436 |
+| payoff_d2_w2048x3 | payoff | 8410897 | 75.0 | 0.02436 | 5.666e-10 | 0.00241 | 0.001434 |
+| payoff_d1_w64x2 | payoff | 9353 | 7.4 | 0.03076 | 8.455e-09 | 2.248e-04 | 0.00143 |
+| payoff_d3_w64x2 | payoff | 19481 | 7.7 | 0.01606 | 1.519e-09 | -0.002017 | 0.00144 |
+| payoff_d4_w64x2 | payoff | 24545 | 7.7 | 0.0144 | 2.915e-07 | 0.003262 | 0.001441 |
+| residual_d2_w4x1 | residual | 10017 | 8.9 | 0.716 | 4.151e-09 | -5.002e-05 | 8.320e-05 |
+| residual_d2_w16x2 | residual | 10337 | 9.0 | 0.6077 | 3.256e-10 | -8.228e-05 | 1.021e-04 |
+| residual_d2_w64x2 | residual | 14417 | 9.2 | 0.5982 | 2.374e-12 | -1.458e-05 | 1.021e-04 |
+| residual_d2_w256x2 | residual | 76817 | 10.6 | 0.5896 | 3.864e-10 | -2.092e-04 | 1.020e-04 |
+| residual_d2_w1024x2 | residual | 1063697 | 17.0 | 0.5869 | 1.272e-09 | -1.263e-04 | 1.024e-04 |
+| residual_d2_w2048x3 | residual | 8410897 | 75.3 | 0.5893 | 3.986e-10 | -2.568e-05 | 1.024e-04 |
+| residual_d1_w64x2 | residual | 9353 | 9.0 | 0.8146 | 4.145e-09 | 8.909e-05 | 7.122e-05 |
+| residual_d3_w64x2 | residual | 19481 | 9.3 | 0.4125 | 9.809e-11 | -1.177e-04 | 1.225e-04 |
+| residual_d4_w64x2 | residual | 24545 | 9.3 | 0.358 | 1.125e-06 | -1.004e-04 | 1.285e-04 |
 
 ### Network methods, selection seeds
 
 | method | parameters | variance ratio vs plain | efficiency vs best classical | bias z | setup s | batch |
 | --- | --- | --- | --- | --- | --- | --- |
-| antithetic/multi_fit1d/residual_d4_w64x2 | 24545 | 369.3 | 2.039 | 1.13 | 18.1 | 131072 |
-| antithetic/multi_fit1d/residual_d3_w64x2 | 19481 | 313.6 | 1.824 | 1.09 | 10.1 | 131072 |
-| plain/multi_fit1d/residual_d3_w64x2 | 19481 | 230.6 | 1.371 | 1.42 | 10.1 | 65536 |
-| antithetic/multi_fit1d/residual_d2_w64x2 | 14417 | 217.6 | 1.335 | 0.54 | 10.1 | 131072 |
-| plain/multi_fit1d/residual_d4_w64x2 | 24545 | 223.4 | 1.255 | 1.61 | 18.1 | 65536 |
-| antithetic/multi_fit1d/residual_d2_w16x2 | 10337 | 182.6 | 1.172 | -0.35 | 9.9 | 65536 |
-| antithetic/multi_fit1d/residual_d2_w256x2 | 76817 | 187.6 | 0.9832 | -0.43 | 11.6 | 65536 |
-| antithetic/multi_fit1d/residual_d1_w64x2 | 9353 | 138.1 | 0.9095 | 0.58 | 9.02 | 131072 |
-| antithetic/multi_fit1d/residual_d2_w4x1 | 10017 | 140.6 | 0.8948 | -0.58 | 9.7 | 131072 |
-| plain/multi_fit1d/residual_d2_w16x2 | 10337 | 115.1 | 0.7399 | 1.47 | 9.9 | 65536 |
-| plain/multi_fit1d/residual_d2_w64x2 | 14417 | 112.1 | 0.7044 | 0.55 | 10.1 | 65536 |
-| plain/multi_fit1d/residual_d2_w256x2 | 76817 | 118 | 0.62 | 0.78 | 11.6 | 65536 |
-| plain/multi_fit1d/residual_d1_w64x2 | 9353 | 87.33 | 0.5829 | -0.26 | 9.02 | 65536 |
-| plain/multi_fit1d/residual_d2_w4x1 | 10017 | 86.47 | 0.5518 | 0.54 | 9.71 | 131072 |
-| antithetic/multi_fit1d/residual_d2_w1024x2 | 1063697 | 209.9 | 0.439 | -0.33 | 19.1 | 65536 |
-| plain/none/payoff_d3_w64x2 | 19481 | 54.97 | 0.3332 | -0.49 | 8.77 | 65536 |
-| plain/none/payoff_d4_w64x2 | 24545 | 56.29 | 0.322 | 0.87 | 16.8 | 65536 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d4_w64x2 | 24545 | 203 | 0.2422 | 1.12 | 18.2 | 262144 |
-| plain/none/payoff_d1_w64x2 | 9353 | 34.84 | 0.2376 | 0.42 | 7.63 | 65536 |
-| plain/none/payoff_d2_w64x2 | 14417 | 36.3 | 0.2351 | 0.77 | 8.51 | 65536 |
-| plain/multi_fit1d/residual_d2_w1024x2 | 1063697 | 112.5 | 0.2345 | -0.83 | 19.1 | 65536 |
-| plain/none/payoff_d2_w16x2 | 10337 | 33.07 | 0.2196 | 1.23 | 8.32 | 131072 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d3_w64x2 | 19481 | 183 | 0.219 | -0.05 | 10.2 | 262144 |
-| antithetic/none/payoff_d3_w64x2 | 19481 | 35.27 | 0.2133 | 0.19 | 8.76 | 65536 |
-| antithetic/none/payoff_d4_w64x2 | 24545 | 36.47 | 0.2084 | -0.56 | 16.8 | 65536 |
-| plain/none/payoff_d2_w256x2 | 76817 | 37.33 | 0.1995 | 1.79 | 9.83 | 65536 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w256x2 | 76817 | 170.7 | 0.1992 | 1.62 | 11.7 | 262144 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w64x2 | 14417 | 164 | 0.1968 | 0.91 | 10.2 | 262144 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w4x1 | 10017 | 158.2 | 0.1927 | 2.31 | 9.8 | 262144 |
-| plain/none/payoff_d2_w4x1 | 10017 | 28.69 | 0.1922 | -0.28 | 9.27 | 65536 |
-| antithetic/none/payoff_d2_w64x2 | 14417 | 29.47 | 0.1899 | -2.29 | 8.51 | 65536 |
-| antithetic/none/payoff_d2_w4x1 | 10017 | 26.86 | 0.1796 | -0.88 | 8.77 | 131072 |
-| antithetic/none/payoff_d2_w16x2 | 10337 | 25.03 | 0.1662 | 0.23 | 8.32 | 65536 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w16x2 | 10337 | 132.9 | 0.1616 | -0.80 | 10 | 262144 |
-| antithetic/none/payoff_d1_w64x2 | 9353 | 22.14 | 0.1509 | -0.28 | 7.62 | 65536 |
-| antithetic/none/payoff_d2_w256x2 | 76817 | 26.04 | 0.1411 | 0.61 | 9.83 | 65536 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w1024x2 | 1063697 | 156.4 | 0.1355 | 1.27 | 19.2 | 262144 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d1_w64x2 | 9353 | 100.2 | 0.121 | 0.42 | 9.11 | 262144 |
-| antithetic/multi_fit1d/residual_d2_w2048x3 | 8410897 | 180.7 | 0.07898 | -1.06 | 86.9 | 32768 |
-| rqmc_lead/lead64/m262144/none/payoff_d4_w64x2 | 24545 | 62.79 | 0.07609 | 1.39 | 16.9 | 262144 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w16x2 | 10337 | 61.1 | 0.07512 | 1.03 | 8.42 | 262144 |
-| plain/none/payoff_d2_w1024x2 | 1063697 | 35.06 | 0.07447 | 0.46 | 18.1 | 32768 |
-| antithetic/none/payoff_d2_w1024x2 | 1063697 | 30.36 | 0.06344 | -1.29 | 18.1 | 131072 |
-| rqmc_lead/lead64/m262144/none/payoff_d3_w64x2 | 19481 | 51.97 | 0.06303 | 0.69 | 8.87 | 262144 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w256x2 | 76817 | 51.72 | 0.06057 | -0.78 | 9.94 | 262144 |
-| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w2048x3 | 8410897 | 171 | 0.05469 | 0.91 | 87 | 131072 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w4x1 | 10017 | 43.9 | 0.0541 | 0.41 | 8.87 | 262144 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w64x2 | 14417 | 44.05 | 0.05338 | 0.19 | 8.62 | 262144 |
-| plain/multi_fit1d/residual_d2_w2048x3 | 8410897 | 117.1 | 0.05131 | 1.06 | 86.9 | 32768 |
-| rqmc_lead/lead64/m262144/none/payoff_d1_w64x2 | 9353 | 35.24 | 0.04301 | 0.85 | 7.72 | 262144 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w1024x2 | 1063697 | 46.2 | 0.04016 | -0.24 | 18.2 | 262144 |
-| plain/none/payoff_d2_w2048x3 | 8410897 | 36.83 | 0.01609 | 0.87 | 86.8 | 32768 |
-| rqmc_lead/lead64/m262144/none/payoff_d2_w2048x3 | 8410897 | 47.31 | 0.01508 | 0.99 | 86.8 | 131072 |
-| antithetic/none/payoff_d2_w2048x3 | 8410897 | 26.57 | 0.01158 | 2.63 | 86.8 | 32768 |
+| antithetic/multi_fit1d/residual_d4_w64x2 | 24545 | 400.8 | 1.161 | -0.17 | 18.1 | 131072 |
+| antithetic/multi_fit1d/residual_d3_w64x2 | 19481 | 337.4 | 1.052 | 0.67 | 10.1 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w16x2 | 10337 | 261.8 | 0.9352 | 1.59 | 9.69 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w4x1 | 10017 | 201.7 | 0.7284 | -0.56 | 9.5 | 131072 |
+| plain/multi_fit1d/residual_d4_w64x2 | 24545 | 239.9 | 0.6771 | -1.57 | 18.1 | 262144 |
+| antithetic/multi_fit1d/residual_d2_w64x2 | 14417 | 195.3 | 0.6572 | -0.17 | 9.87 | 131072 |
+| antithetic/multi_fit1d/residual_d1_w64x2 | 9353 | 165.3 | 0.6317 | -0.65 | 9.07 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w256x2 | 76817 | 214.8 | 0.5586 | -1.01 | 11.2 | 131072 |
+| plain/multi_fit1d/residual_d3_w64x2 | 19481 | 178.5 | 0.5568 | 0.38 | 10.1 | 131072 |
+| plain/multi_fit1d/residual_d2_w16x2 | 10337 | 139.1 | 0.4987 | 1.49 | 9.69 | 131072 |
+| plain/multi_fit1d/residual_d2_w64x2 | 14417 | 140 | 0.4718 | -0.82 | 9.87 | 131072 |
+| plain/multi_fit1d/residual_d2_w4x1 | 10017 | 127.1 | 0.4593 | -1.91 | 9.49 | 131072 |
+| plain/multi_fit1d/residual_d2_w256x2 | 76817 | 158 | 0.4121 | -1.30 | 11.2 | 131072 |
+| plain/multi_fit1d/residual_d1_w64x2 | 9353 | 95.28 | 0.3627 | 0.85 | 9.08 | 131072 |
+| antithetic/multi_fit1d/residual_d2_w1024x2 | 1063697 | 239.8 | 0.2059 | 0.49 | 18.7 | 65536 |
+| plain/none/payoff_d4_w64x2 | 24545 | 66.53 | 0.2034 | 0.02 | 16.6 | 131072 |
+| plain/none/payoff_d3_w64x2 | 19481 | 60.56 | 0.2011 | -0.81 | 8.51 | 131072 |
+| antithetic/none/payoff_d4_w64x2 | 24545 | 56.3 | 0.172 | 0.28 | 16.6 | 131072 |
+| plain/none/payoff_d2_w16x2 | 10337 | 43.36 | 0.1679 | 1.37 | 8.09 | 262144 |
+| plain/none/payoff_d2_w64x2 | 14417 | 43.51 | 0.1596 | 1.50 | 8.29 | 131072 |
+| plain/none/payoff_d2_w4x1 | 10017 | 34.2 | 0.1344 | 1.13 | 7.91 | 262144 |
+| antithetic/none/payoff_d3_w64x2 | 19481 | 39.98 | 0.1329 | -0.63 | 8.51 | 131072 |
+| antithetic/none/payoff_d2_w16x2 | 10337 | 33.88 | 0.1316 | 0.67 | 8.1 | 131072 |
+| plain/none/payoff_d2_w256x2 | 76817 | 44.68 | 0.1257 | -0.66 | 9.57 | 131072 |
+| antithetic/none/payoff_d2_w4x1 | 10017 | 31.62 | 0.124 | 0.34 | 7.91 | 262144 |
+| antithetic/none/payoff_d2_w64x2 | 14417 | 33.79 | 0.1237 | 1.91 | 8.29 | 131072 |
+| plain/none/payoff_d1_w64x2 | 9353 | 30.03 | 0.1189 | -0.62 | 7.4 | 262144 |
+| plain/multi_fit1d/residual_d2_w1024x2 | 1063697 | 125.5 | 0.1081 | 0.13 | 18.7 | 65536 |
+| antithetic/none/payoff_d1_w64x2 | 9353 | 26.22 | 0.1062 | -2.13 | 7.39 | 131072 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d4_w64x2 | 24545 | 239.8 | 0.1038 | 0.53 | 18.2 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d3_w64x2 | 19481 | 215.5 | 0.09364 | -0.62 | 10.2 | 262144 |
+| antithetic/none/payoff_d2_w256x2 | 76817 | 31.77 | 0.0877 | 2.77 | 9.57 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w256x2 | 76817 | 201.3 | 0.08463 | 1.08 | 11.3 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w64x2 | 14417 | 192.8 | 0.08382 | 0.40 | 9.97 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w4x1 | 10017 | 185.9 | 0.08219 | 1.79 | 9.6 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w16x2 | 10337 | 156.7 | 0.06915 | -1.26 | 9.79 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w1024x2 | 1063697 | 183.5 | 0.05755 | 0.75 | 18.8 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d1_w64x2 | 9353 | 118.1 | 0.05178 | 0.03 | 9.17 | 262144 |
+| plain/none/payoff_d2_w1024x2 | 1063697 | 48.3 | 0.04265 | 2.25 | 17.8 | 65536 |
+| antithetic/multi_fit1d/residual_d2_w2048x3 | 8410897 | 231.7 | 0.03792 | -0.30 | 87 | 32768 |
+| rqmc_lead/lead64/m262144/none/payoff_d4_w64x2 | 24545 | 73.87 | 0.03267 | 0.99 | 16.7 | 262144 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w16x2 | 10337 | 71.88 | 0.03228 | 0.63 | 8.2 | 262144 |
+| antithetic/none/payoff_d2_w1024x2 | 1063697 | 32.31 | 0.02853 | -1.49 | 17.8 | 65536 |
+| plain/multi_fit1d/residual_d2_w2048x3 | 8410897 | 170.6 | 0.0275 | -0.82 | 87 | 262144 |
+| rqmc_lead/lead64/m262144/none/payoff_d3_w64x2 | 19481 | 61.15 | 0.02708 | 0.32 | 8.61 | 262144 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w256x2 | 76817 | 60.86 | 0.02629 | -1.15 | 9.68 | 262144 |
+| rqmc_lead/lead64/m262144/multi_fit1d/residual_d2_w2048x3 | 8410897 | 204.5 | 0.02532 | -0.19 | 87.1 | 262144 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w4x1 | 10017 | 51.65 | 0.02322 | 0.07 | 8 | 262144 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w64x2 | 14417 | 51.83 | 0.02294 | -0.15 | 8.39 | 262144 |
+| rqmc_lead/lead64/m262144/none/payoff_d1_w64x2 | 9353 | 41.46 | 0.01848 | 0.54 | 7.49 | 262144 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w1024x2 | 1063697 | 54.35 | 0.01722 | -0.59 | 17.9 | 262144 |
+| plain/none/payoff_d2_w2048x3 | 8410897 | 42.33 | 0.00698 | 0.33 | 86.6 | 32768 |
+| antithetic/none/payoff_d2_w2048x3 | 8410897 | 36.78 | 0.006047 | -1.64 | 86.6 | 32768 |
+| rqmc_lead/lead64/m262144/none/payoff_d2_w2048x3 | 8410897 | 45.06 | 0.005595 | 0.07 | 86.7 | 262144 |
 
 ### Final comparison, final seeds
 
 | side | method | mean | variance of one pricing | seconds | efficiency | setup s |
 | --- | --- | --- | --- | --- | --- | --- |
-| classical | antithetic/multi_fit1d | 5.48143 | 7.099e-07 | 0.01341 | 1.050e+08 | 0.473 |
-| network | antithetic/multi_fit1d/residual_d4_w64x2 | 5.48140 | 2.887e-07 | 0.0174 | 1.991e+08 | 18.2 |
+| classical | antithetic/multi_fit1d | 5.48141 | 6.642e-07 | 0.007804 | 1.929e+08 | 0.0115 |
+| network | antithetic/multi_fit1d/residual_d4_w64x2 | 5.48139 | 3.198e-07 | 0.01264 | 2.474e+08 | 18.1 |
 
-- efficiency ratio network / classical: 1.895, 95% interval [1.684, 2.128], network wins: True
-- with setup time at standard error 0.01: 0.02605, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
-- seconds for one pricing at standard error 0.01: network 5.023e-05, classical 9.521e-05
-- pricings before the network's setup pays back: 393336
+- efficiency ratio network / classical: 1.282, 95% interval [1.129, 1.455], network wins: True
+- with setup time at standard error 0.01: 0.0006349, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
+- seconds for one pricing at standard error 0.01: network 4.042e-05, classical 5.183e-05
+- pricings before the network's setup pays back: 1589172
 
 ### Rerun comparison, rerun seeds
 
 | side | method | mean | variance of one pricing | seconds | efficiency | setup s |
 | --- | --- | --- | --- | --- | --- | --- |
-| classical | antithetic/multi_fit1d | 5.48143 | 6.646e-07 | 0.0133 | 1.131e+08 | 0.472 |
-| network | antithetic/multi_fit1d/residual_d4_w64x2 | 5.48144 | 3.142e-07 | 0.01742 | 1.827e+08 | 18.2 |
+| classical | antithetic/multi_fit1d | 5.48144 | 6.942e-07 | 0.007703 | 1.870e+08 | 0.00899 |
+| network | antithetic/multi_fit1d/residual_d4_w64x2 | 5.48140 | 2.982e-07 | 0.01218 | 2.753e+08 | 18.1 |
 
-- efficiency ratio network / classical: 1.615, 95% interval [1.421, 1.832], network wins: True
-- with setup time at standard error 0.01: 0.02585, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
-- seconds for one pricing at standard error 0.01: network 5.474e-05, classical 8.838e-05
-- pricings before the network's setup pays back: 528281
+- efficiency ratio network / classical: 1.472, 95% interval [1.306, 1.654], network wins: True
+- with setup time at standard error 0.01: 0.0004984, network wins: False, no interval since setup time dominates and every resample gives this value to four digits
+- seconds for one pricing at standard error 0.01: network 3.633e-05, classical 5.347e-05
+- pricings before the network's setup pays back: 1057673
 
 ## One network for many parameters, case B, final seeds
 
-Architecture {'directions': 4, 'width': 64, 'depth': 2}, sampler {'sampler': 'antithetic'}, classical controls multi_fit1d. Shared network trained once in 16.5 s.
+Architecture {'directions': 4, 'width': 64, 'depth': 2}, sampler {'sampler': 'antithetic'}, classical controls multi_fit1d. Shared network trained once in 16.1 s.
 
 | strike | vol | correlation | shared / classical | own / classical | own train s |
 | --- | --- | --- | --- | --- | --- |
-| 100.0 | 0.2 | 0.75 | 0.5282 | 0.6456 | 7.8 |
-| 90.0 | 0.15 | 0.5 | 0.6606 | 0.7842 | 7.8 |
-| 110.0 | 0.3 | 0.9 | 1.062 | 1.044 | 7.8 |
-| 92.0 | 0.28 | 0.6 | 0.6662 | 0.629 | 7.8 |
-| 108.0 | 0.17 | 0.85 | 1.135 | 1.325 | 7.9 |
+| 100.0 | 0.2 | 0.75 | 0.3418 | 0.3403 | 7.7 |
+| 90.0 | 0.15 | 0.5 | 0.4753 | 0.6063 | 7.7 |
+| 110.0 | 0.3 | 0.9 | 0.6637 | 0.645 | 7.7 |
+| 92.0 | 0.28 | 0.6 | 0.6163 | 0.5275 | 7.7 |
+| 108.0 | 0.17 | 0.85 | 0.8793 | 0.9698 | 7.7 |
 
