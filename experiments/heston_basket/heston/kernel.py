@@ -29,8 +29,8 @@ def _paths(xa_ptr, xv_ptr, step_stride, path_stride, seed, antithetic,
     v = tl.zeros((BLOCK, PADDED), tl.float32) + v0[:, None]
     log_h = tl.zeros((BLOCK, PADDED), tl.float32)
     log_b = tl.zeros((BLOCK, PADDED), tl.float32)
-    sum_h = tl.zeros((BLOCK, PADDED), tl.float32)
-    sum_b = tl.zeros((BLOCK, PADDED), tl.float32)
+    sum_h = tl.zeros((BLOCK, PADDED), tl.float64)
+    sum_b = tl.zeros((BLOCK, PADDED), tl.float64)
     sum_g = tl.zeros((BLOCK, PADDED), tl.float32)
     y = tl.zeros((BLOCK, DPAD), tl.float32)
     for pair in range(steps // 2):
@@ -69,8 +69,8 @@ def _paths(xa_ptr, xv_ptr, step_stride, path_stride, seed, antithetic,
             var = theta + (v0 - theta) * tl.load(decay_ptr + s) / dt
             log_b += ((rate - 0.5 * var) * dt)[:, None] + tl.sqrt(var * dt)[:, None] * asset
             if s % steps_per_date == steps_per_date - 1:
-                sum_h += tl.exp(log_h)
-                sum_b += tl.exp(log_b)
+                sum_h += tl.exp(log_h).to(tl.float64)
+                sum_b += tl.exp(log_b).to(tl.float64)
                 sum_g += log_b
     tl.store(out_ptr + rows, tl.sum(tl.where(ok, sum_h, 0.0), 1), mask=row_ok)
     tl.store(out_ptr + paths + rows, tl.sum(tl.where(ok, sum_b, 0.0), 1), mask=row_ok)
@@ -105,7 +105,7 @@ def launch(case, paths, device, asset=None, vol=None, seed=0, antithetic=False, 
     else:
         assert asset.stride() == vol.stride() and asset.stride(2) == 1
         step_stride, path_stride = asset.stride(0), asset.stride(1)
-    out = torch.empty(3, paths, device=device, dtype=torch.float32)
+    out = torch.empty(3, paths, device=device, dtype=torch.float64)
     dirs = 0 if directions is None else directions.shape[0]
     if dirs:
         w = directions.to(device, torch.float32).contiguous()

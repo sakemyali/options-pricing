@@ -20,7 +20,7 @@ def methods_for(case, pilot):
         out[label] = method
     author = Method(case, {"sampler": "antithetic", "controls": "multi_fit1d"}, DEVICE, 0)
     author.fit(1 << 18, pilot)
-    out["author_float32"] = author
+    out["author"] = author
     return out
 
 

@@ -37,7 +37,7 @@ def test_kernel_matches_reference_simulation():
     out = launch(case, 4096, DEVICE, seed=11, write=True)
     ref = basket_features(case, correlate(out["asset"], case.correlation), out["vol"])
     for key in ref:
-        assert torch.allclose(ref[key], out[key], rtol=1e-5, atol=1e-4)
+        assert torch.allclose(ref[key].double(), out[key].double(), rtol=1e-5, atol=1e-4)
 
 
 def lag_correlation(x, dim):
