@@ -1,0 +1,47 @@
+{
+  "classical": {
+    "samplers": [
+      {"sampler": "plain"},
+      {"sampler": "antithetic"},
+      {"sampler": "rqmc_lead", "lead": 16, "paths": 65536},
+      {"sampler": "rqmc_lead", "lead": 16, "paths": 262144},
+      {"sampler": "rqmc_lead", "lead": 64, "paths": 65536},
+      {"sampler": "rqmc_lead", "lead": 64, "paths": 262144},
+      {"sampler": "rqmc_lead", "lead": 256, "paths": 65536},
+      {"sampler": "rqmc_lead", "lead": 256, "paths": 262144},
+      {"sampler": "rqmc_full", "paths": 65536},
+      {"sampler": "rqmc_full", "paths": 262144}
+    ],
+    "controls": ["none", "geo", "multi", "fit1d", "multi_fit1d"]
+  },
+  "networks": [
+    {"directions": 2, "width": 4, "depth": 1},
+    {"directions": 2, "width": 16, "depth": 2},
+    {"directions": 2, "width": 64, "depth": 2},
+    {"directions": 2, "width": 256, "depth": 2},
+    {"directions": 2, "width": 1024, "depth": 2},
+    {"directions": 2, "width": 2048, "depth": 3},
+    {"directions": 1, "width": 64, "depth": 2},
+    {"directions": 3, "width": 64, "depth": 2},
+    {"directions": 4, "width": 64, "depth": 2}
+  ],
+  "targets": ["payoff", "residual"],
+  "network_samplers": [
+    {"sampler": "plain"},
+    {"sampler": "antithetic"},
+    {"sampler": "rqmc_lead", "lead": 64, "paths": 262144}
+  ],
+  "training": {"steps": 4000, "batch": 8192, "lr": 0.001},
+  "multi": {
+    "case": "B",
+    "ranges": {"strike": [90.0, 110.0], "vol": [0.15, 0.30], "correlation": [0.5, 0.9]},
+    "points": [
+      {"strike": 100.0, "vol": 0.20, "correlation": 0.75},
+      {"strike": 90.0, "vol": 0.15, "correlation": 0.5},
+      {"strike": 110.0, "vol": 0.30, "correlation": 0.9},
+      {"strike": 92.0, "vol": 0.28, "correlation": 0.6},
+      {"strike": 108.0, "vol": 0.17, "correlation": 0.85}
+    ],
+    "steps_factor": 2
+  }
+}

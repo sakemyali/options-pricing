@@ -4,3 +4,6 @@ docs/
 imgui.ini
 .venv/
 results/asian/raw/
+__pycache__/
+.pytest_cache/
+experiments/heston_basket/out/

@@ -1,0 +1,46 @@
+{
+  "cases": {
+    "A": {
+      "assets": 10, "spot": 100.0, "strike": 100.0, "rate": 0.05, "expiry": 1.0,
+      "dates": 10, "steps_per_date": 10, "correlation": 0.75,
+      "v0": 0.04, "theta": 0.04, "kappa": 2.0, "volvol": 0.01, "spot_vol_corr": -0.2
+    },
+    "B": {
+      "assets": 10, "spot": 100.0, "strike": 100.0, "rate": 0.05, "expiry": 1.0,
+      "dates": 10, "steps_per_date": 25, "correlation": 0.75,
+      "v0": 0.04, "theta": 0.04, "kappa": 1.15, "volvol": 0.39, "spot_vol_corr": -0.64
+    }
+  },
+  "sources": {
+    "A": "El Filali Ech-Chafiq, Lelong, Reghai, section 5.3: kappa 2, v0 = a = 0.04, nu 0.01, gamma -0.2. Option, spot, correlation 0.75 and 10 dates from their section 5.1. Not stated and assumed: rate 0.05, dates at 0.1, ..., 1.0, 100 Euler steps a year, Euler on log S with full truncation of the variance.",
+    "B": "Bakshi, Cao, Chen (1997) S&P 500 Heston fit as quoted by Gatheral (2004): v0 = theta = 0.04, kappa 1.15, eta 0.39, rho -0.64. 250 Euler steps a year. Everything else as in A."
+  },
+  "seeds": {
+    "training": 100000000,
+    "pilot": 200000000,
+    "selection": 300000000,
+    "final": 400000000,
+    "reference": 500000000,
+    "rerun": 600000000,
+    "sobol_table": 700000000,
+    "tuning": 800000000,
+    "bootstrap": 900000000,
+    "brute_force": 1000000000,
+    "per_method": 10000
+  },
+  "rule": {
+    "measure": "efficiency = 1 / (variance of one pricing x seconds of one pricing), variance across independent replications, seconds measured with GPU synchronisation after warm-up",
+    "sides": "network side: every method with a trained network among its controls; classical side: every other method, including the one-dimensional fit along the geometric direction",
+    "selection": "on case B, every configuration of each side is priced on selection seeds and the one with the highest efficiency on each side is chosen",
+    "comparison": "the two chosen methods are priced again on final seeds, never used before; 95% percentile bootstrap interval of efficiency(network) / efficiency(classical), resampling replications of each method independently",
+    "win": "the network wins if the lower end of that interval is above 1",
+    "with_training": "the same ratio for one pricing at the target standard error, where each side's time is (variance x seconds / target^2) plus its setup time: pilot regression, Sobol table, training and quadrature of the network mean",
+    "payback": "pricings at the target standard error after which the network side's setup time is paid back by its faster pricings",
+    "target_standard_error": 0.01,
+    "selection_replications": 200,
+    "final_replications": 1000,
+    "bootstrap_resamples": 10000,
+    "pilot_paths": 262144,
+    "paths_per_pricing": "262144 for Monte Carlo methods; for randomized Sobol, the points of one randomization, from the grid"
+  }
+}

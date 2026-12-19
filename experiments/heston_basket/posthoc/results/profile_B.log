@@ -1,0 +1,19 @@
+case B, 262144 paths, median seconds, other GPU processes []
+0.006951  author kernel, plain, block 32
+0.007394  author kernel, antithetic, block 32
+0.002610  probe kernel, antithetic, no random numbers, block 32
+0.010297  author kernel, antithetic, network's 4 directions, block 32
+0.009460  review kernel, antithetic, extras, block 32
+0.013322  review kernel, antithetic, extras, 4 directions, block 32
+0.006994  author kernel, plain, block 64
+0.006977  author kernel, antithetic, block 64
+0.002527  probe kernel, antithetic, no random numbers, block 64
+0.011264  author kernel, antithetic, network's 4 directions, block 64
+0.009994  review kernel, antithetic, extras, block 64
+0.015420  review kernel, antithetic, extras, 4 directions, block 64
+0.000403  author kernel, 64 paths (fixed cost of one launch)
+0.000047  host work in launch: step_decay and three as_param
+0.007464  author classical antithetic/multi_fit1d: one pricing, tuned 131072/32
+0.011721  author network antithetic/multi_fit1d/residual_d4_w64x2: one pricing, tuned 131072/32
+0.014899  review anti/var+phd3+cond: one pricing, tuned 262144/32
+0.011887  review anti/netdirs+basis: one pricing, tuned 262144/32
